@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <link rel="canonical" href="https://alexisojeda.com.ar/publico/apps/01-desarrollo/gestor-de-archivos-pro/index.html">
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self' blob:; font-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio PRO — Editor de Imágenes y PDF</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236366f1'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='6' fill='url(%23g)'/%3E%3Cpath d='M12 4 4 8.5 12 13l8-4.5L12 4Z' fill='%23fff' fill-opacity='.95'/%3E%3Cpath d='M4 13.5 12 18l8-4.5' stroke='%23fff' stroke-opacity='.7' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="css/vendor-cropper.css">
+
+    <!-- Estilos de la app -->
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/editor.css">
+    <link rel="stylesheet" href="css/pdf.css?v=10.2">
+
+    <!-- Vendor JS (local: funciona sin internet) -->
+    <script src="js/vendor/pdf-lib.min.js"></script>
+    <script src="js/pdf-engine.js?v=10.2"></script>
+    <script src="js/vendor/cropper.min.js"></script>
+    <script src="js/vendor/jszip.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ============ SPRITE DE ICONOS SVG ============ -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <defs>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-logo" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.35-4.35a1.5 1.5 0 0 0-2.12 0L5 20"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-pdf" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-check-sq" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12 2.5 2.5 5-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-sq" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-zoom-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-fit" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-real" viewBox="0 0 24 24"><path d="M9 9h6v6H9z"/><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-crop" viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-rot-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-rot-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9c-2.52 0-4.93 1-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-flip-h" viewBox="0 0 24 24"><path d="M12 3v18" stroke-dasharray="2 3"/><path d="M8 7 3 12l5 5"/><path d="m16 7 5 5-5 5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-flip-v" viewBox="0 0 24 24"><path d="M3 12h18" stroke-dasharray="2 3"/><path d="M7 8l5-5 5 5"/><path d="m7 16 5 5 5-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M2 14h4M10 8h4M18 16h4"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-wand" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4M22 5h-4"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-pen" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-marker" viewBox="0 0 24 24"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4l8 8Z"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88"/><path d="M14.47 14.48 20 20"/><path d="M8.12 8.12 12 12"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-file-img" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><circle cx="10" cy="12" r="2"/><path d="m20 17-4.5-4.5L9 19"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-file-plus" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/><path d="M12 18v-6M9 15h6"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-chev-l" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-zip" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="M3.3 7l8.7 5 8.7-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-link" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M8 12h8"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-unlink" viewBox="0 0 24 24"><path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><path d="M3 3l18 18"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-move" viewBox="0 0 24 24"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3"/><path d="M2 12h20M12 2v20"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-alert" viewBox="0 0 24 24"><path d="M21.73 18l-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-ok" viewBox="0 0 24 24"><path d="M21.8 10A10 10 0 1 1 17 3.34"/><path d="M22 4 12 14.01l-3-3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-files" viewBox="0 0 24 24"><path d="M15 2H9a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7Z"/><path d="M15 2v5h4"/><path d="M3 8v10a4 4 0 0 0 4 4h8"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="9" cy="19" r="1.4"/><circle cx="15" cy="5" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="15" cy="19" r="1.4"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-trim" viewBox="0 0 24 24"><path d="M5 5h14v14H5z" stroke-dasharray="3 3"/><path d="M2 12h3M19 12h3M12 2v3M12 19v3"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+            <symbol fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+            <filter id="fx-sharp" x="-2%" y="-2%" width="104%" height="104%">
+                <feConvolveMatrix id="fxSharpKernel" order="3" preserveAlpha="true" edgeMode="duplicate" divisor="1"
+                    kernelMatrix="0 0 0 0 1 0 0 0 0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <div class="app">
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-ico"><svg class="ico"><use href="#i-logo"/></svg></div>
+                <div class="brand-txt">
+                    <h1>Studio <span>PRO</span></h1>
+                    <p>Suite v10.2</p>
+                </div>
+            </div>
+
+            <nav class="nav">
+                <div class="nav-label">Herramientas</div>
+                <button class="nav-item active" data-target="module-editor">
+                    <span class="nav-ico ico-pink"><svg class="ico"><use href="#i-image"/></svg></span>
+                    <span class="nav-body">
+                        <span class="nav-title">Studio PRO</span>
+                        <span class="nav-sub">Retoca y exporta imágenes</span>
+                    </span>
+                </button>
+                <button class="nav-item" data-target="module-pdf">
+                    <span class="nav-ico ico-red"><svg class="ico"><use href="#i-pdf"/></svg></span>
+                    <span class="nav-body">
+                        <span class="nav-title">PDF Studio</span>
+                        <span class="nav-sub">Organiza, divide, numera…</span>
+                    </span>
+                </button>
+            </nav>
+
+            <div class="side-foot">
+                <div class="theme-row">
+                    <span>Apariencia</span>
+                    <button class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">
+                        <svg class="ico ico-moon"><use href="#i-moon"/></svg>
+                        <svg class="ico ico-sun"><use href="#i-sun"/></svg>
+                    </button>
+                </div>
+                <p class="foot-note">100% local · tus archivos no salen de tu equipo</p>
+            </div>
+        </aside>
+        <div class="side-overlay" id="sideOverlay"></div>
+
+        <!-- ============ MAIN ============ -->
+        <main class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn ghost only-mobile" id="mobileMenuBtn" aria-label="Menú">
+                        <svg class="ico"><use href="#i-menu"/></svg>
+                    </button>
+                    <div class="titles">
+                        <h2 id="moduleTitle">Studio PRO</h2>
+                        <p id="moduleSubtitle">Recorta, ajusta, anota y exporta con precisión</p>
+                    </div>
+                </div>
+                <div class="kpis">
+                    <div class="kpi kpi-green">
+                        <svg class="ico"><use href="#i-files"/></svg>
+                        <div><small>Archivos</small><strong id="kpiFiles">0</strong></div>
+                    </div>
+                    <div class="kpi kpi-amber">
+                        <svg class="ico"><use href="#i-zap"/></svg>
+                        <div><small>Acciones</small><strong id="kpiActions">0</strong></div>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="studio-shortcuts" aria-label="Accesos a tareas frecuentes">
+                <button class="btn ghost" data-studio-task="annex"><svg class="ico"><use href="#i-file-img"/></svg>Preparar anexo</button>
+                <button class="btn ghost" data-studio-task="word"><svg class="ico"><use href="#i-pdf"/></svg>PDF a Word</button>
+                <button class="btn ghost" data-studio-task="target"><svg class="ico"><use href="#i-zap"/></svg>Reducir peso</button>
+                <button class="btn ghost" data-studio-task="redact" title="Ocultar o tachar datos sensibles del PDF de forma permanente"><svg class="ico"><use href="#i-eye"/></svg>Testar / Ocultar datos</button>
+            </nav>
+
+            <div class="content" id="content">
+
+                <!-- ================= MÓDULO: EDITOR PRO ================= -->
+                <section id="module-editor" class="module active">
+                    <div class="ed-layout">
+
+                        <!-- ESCENARIO -->
+                        <div class="ed-stage">
+                            <div class="stage-card" id="editorDropZone">
+                                <!-- Toolbar flotante -->
+                                <div class="ed-toolbar hidden" id="edToolbar">
+                                    <div class="tb-group">
+                                        <button class="icon-btn" id="zoomOut" title="Alejar"><svg class="ico"><use href="#i-zoom-out"/></svg></button>
+                                        <span class="zoom-pct" id="zoomPct">100%</span>
+                                        <button class="icon-btn" id="zoomIn" title="Acercar"><svg class="ico"><use href="#i-zoom-in"/></svg></button>
+                                        <button class="icon-btn" id="btnFit" title="Ajustar a pantalla"><svg class="ico"><use href="#i-fit"/></svg></button>
+                                        <button class="icon-btn" id="btnReal" title="Tamaño real 1:1"><svg class="ico"><use href="#i-real"/></svg></button>
+                                    </div>
+                                    <div class="tb-sep"></div>
+                                    <div class="tb-group">
+                                        <button class="icon-btn" id="dragModeMove" title="Mover imagen"><svg class="ico"><use href="#i-move"/></svg></button>
+                                        <button class="icon-btn" id="dragModeCrop" title="Modo recorte"><svg class="ico"><use href="#i-crop"/></svg></button>
+                                    </div>
+                                    <div class="tb-sep"></div>
+                                    <div class="tb-group">
+                                        <button class="icon-btn" id="btnUndo" title="Deshacer (Ctrl+Z)"><svg class="ico"><use href="#i-undo"/></svg></button>
+                                        <button class="icon-btn" id="btnRedo" title="Rehacer (Ctrl+Y)"><svg class="ico"><use href="#i-redo"/></svg></button>
+                                        <button class="icon-btn" id="btnCompare" title="Comparar con el original (slider)"><svg class="ico"><use href="#i-eye"/></svg></button>
+                                    </div>
+                                    <div class="tb-sep"></div>
+                                    <div class="tb-group">
+                                        <button class="icon-btn" id="btnOpenImg" title="Abrir otra imagen"><svg class="ico"><use href="#i-upload"/></svg></button>
+                                        <button class="icon-btn danger" id="btnRemoveImg" title="Quitar imagen"><svg class="ico"><use href="#i-trash"/></svg></button>
+                                    </div>
+                                </div>
+
+                                <!-- Estado vacío -->
+                                <div class="dropzone" id="editorEmptyState">
+                                    <div class="dz-glow"></div>
+                                    <div class="dz-ico"><svg class="ico"><use href="#i-image"/></svg></div>
+                                    <h3>Arrastra una imagen aquí</h3>
+                                    <p>JPG · PNG · WEBP · GIF — o haz clic para buscarla</p>
+                                    <button class="btn primary" id="btnOpenEmpty"><svg class="ico"><use href="#i-upload"/></svg>Abrir imagen</button>
+                                    <input type="file" id="imgInput" accept="image/*" class="hidden">
+                                </div>
+
+                                <!-- Workspace -->
+                                <div class="ed-workspace hidden" id="editorWorkspace">
+                                    <img id="editorImage" src="" alt="Imagen en edición">
+                                </div>
+
+                                <!-- Info bar -->
+                                <div class="info-bar hidden" id="infoBar">
+                                    <span><strong id="infoFileName">—</strong></span>
+                                    <span><svg class="ico xs"><use href="#i-fit"/></svg><span id="infoDimensions">—</span></span>
+                                    <span><svg class="ico xs"><use href="#i-files"/></svg><span id="infoFileSize">—</span></span>
+                                    <span class="hide-sm"><svg class="ico xs"><use href="#i-grid"/></svg><span id="infoFormat">—</span></span>
+                                    <span class="hide-sm"><svg class="ico xs"><use href="#i-crop"/></svg><span id="infoAspect">—</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PANEL DE HERRAMIENTAS -->
+                        <div class="ed-panel">
+                            <div class="tabbar" id="edTabs">
+                                <button class="tab-btn active" data-tab="crop" title="Recortar"><svg class="ico"><use href="#i-crop"/></svg><span>Recortar</span></button>
+                                <button class="tab-btn" data-tab="adjust" title="Ajustes"><svg class="ico"><use href="#i-sliders"/></svg><span>Ajustar</span></button>
+                                <button class="tab-btn" data-tab="annotate" title="Dibujar y textos"><svg class="ico"><use href="#i-pen"/></svg><span>Anotar</span></button>
+                                <button class="tab-btn" data-tab="erase" title="Borrar fondo"><svg class="ico"><use href="#i-eraser"/></svg><span>Borrar</span></button>
+                                <button class="tab-btn" data-tab="export" title="Exportar"><svg class="ico"><use href="#i-download"/></svg><span>Exportar</span></button>
+                            </div>
+
+                            <div class="panel-scroll">
+
+                                <!-- PANE: RECORTAR -->
+                                <div class="tab-pane active" id="pane-crop">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-crop"/></svg>Proporción</div>
+                                        <div class="ratio-grid" id="ratioGrid">
+                                            <button data-ratio="NaN" class="active">Libre</button>
+                                            <button data-ratio="1">1:1</button>
+                                            <button data-ratio="1.3333">4:3</button>
+                                            <button data-ratio="0.75">3:4</button>
+                                            <button data-ratio="1.7778">16:9</button>
+                                            <button data-ratio="0.5625">9:16</button>
+                                            <button data-ratio="1.5">3:2</button>
+                                            <button data-ratio="0.6667">2:3</button>
+                                            <button data-ratio="0.8">4:5</button>
+                                            <button data-ratio="1.25">5:4</button>
+                                        </div>
+                                        <div class="ratio-grid social" id="socialGrid">
+                                            <button data-ratio="1" data-social="Post">IG Post</button>
+                                            <button data-ratio="0.8" data-social="Retrato">IG Retrato</button>
+                                            <button data-ratio="0.5625" data-social="Story">IG Story</button>
+                                            <button data-ratio="1.7778" data-social="Miniatura">YT Miniatura</button>
+                                            <button data-ratio="0.75" data-social="Carnet">Foto 3×4</button>
+                                            <button data-ratio="0.7062" data-social="Pasaporte">Pasaporte</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-rot-cw"/></svg>Rotar y voltear</div>
+                                        <div class="btn-row">
+                                            <button class="btn ghost icon" id="rotL90" title="Rotar 90° izquierda"><svg class="ico"><use href="#i-rot-ccw"/></svg></button>
+                                            <button class="btn ghost icon" id="rotR90" title="Rotar 90° derecha"><svg class="ico"><use href="#i-rot-cw"/></svg></button>
+                                            <button class="btn ghost icon" id="flipH" title="Voltear horizontal"><svg class="ico"><use href="#i-flip-h"/></svg></button>
+                                            <button class="btn ghost icon" id="flipV" title="Voltear vertical"><svg class="ico"><use href="#i-flip-v"/></svg></button>
+                                            <button class="btn ghost icon" id="btnCircleCrop" title="Recorte circular"><svg class="ico"><use href="#i-circle"/></svg></button>
+                                        </div>
+                                        <div class="slider-row">
+                                            <label>Enderezar <span class="mono" id="valFineRot">0°</span></label>
+                                            <input type="range" id="rngFineRot" min="-45" max="45" step="0.5" value="0">
+                                        </div>
+                                    </div>
+
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-eye"/></svg>Aplicar recorte</div>
+                                        <div class="btn-row">
+                                            <button class="btn primary" id="btnApplyCrop"><svg class="ico"><use href="#i-check"/></svg>Aplicar recorte</button>
+                                            <button class="btn ghost" id="btnClearCrop"><svg class="ico"><use href="#i-x"/></svg>Quitar</button>
+                                        </div>
+                                        <div class="crop-preview hidden" id="cropPreviewWrap">
+                                            <div class="cp-head"><span>Vista previa</span><span class="mono" id="cropPreviewSize">—</span></div>
+                                            <img id="cropPreview" alt="Vista previa del recorte">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- PANE: AJUSTAR -->
+                                <div class="tab-pane" id="pane-adjust">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-wand"/></svg>Mejora rápida</div>
+                                        <div class="btn-row">
+                                            <button class="btn primary" id="btnAutoEnhance"><svg class="ico"><use href="#i-wand"/></svg>Auto-mejora</button>
+                                            <button class="btn ghost" id="btnResetAdjust"><svg class="ico"><use href="#i-reset"/></svg>Restablecer</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-star"/></svg>Filtros preestablecidos</div>
+                                        <div class="preset-grid" id="presetGrid">
+                                            <button data-preset="vivid"><span class="p-thumb p-vivid"></span>Vívido</button>
+                                            <button data-preset="warm"><span class="p-thumb p-warm"></span>Cálido</button>
+                                            <button data-preset="cool"><span class="p-thumb p-cool"></span>Frío</button>
+                                            <button data-preset="vintage"><span class="p-thumb p-vintage"></span>Vintage</button>
+                                            <button data-preset="mono"><span class="p-thumb p-mono"></span>B/N</button>
+                                            <button data-preset="fade"><span class="p-thumb p-fade"></span>Suave</button>
+                                            <button data-preset="drama"><span class="p-thumb p-drama"></span>Dramático</button>
+                                            <button data-preset="invert"><span class="p-thumb p-invert"></span>Negativo</button>
+                                        </div>
+                                    </div>
+
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-sliders"/></svg>Ajustes finos</div>
+                                        <div class="slider-row"><label>Brillo <span class="mono" id="valBrightness">100%</span></label><input type="range" id="rngBrightness" min="0" max="200" value="100"><button class="mini-reset" data-reset="brightness" title="Restablecer"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Contraste <span class="mono" id="valContrast">100%</span></label><input type="range" id="rngContrast" min="0" max="200" value="100"><button class="mini-reset" data-reset="contrast"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Saturación <span class="mono" id="valSaturate">100%</span></label><input type="range" id="rngSaturate" min="0" max="200" value="100"><button class="mini-reset" data-reset="saturate"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Desenfoque <span class="mono" id="valBlur">0</span></label><input type="range" id="rngBlur" min="0" max="20" step="0.5" value="0"><button class="mini-reset" data-reset="blur"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Tono <span class="mono" id="valHue">0°</span></label><input type="range" id="rngHue" min="-180" max="180" value="0"><button class="mini-reset" data-reset="hue"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>B/N <span class="mono" id="valGray">0%</span></label><input type="range" id="rngGray" min="0" max="100" value="0"><button class="mini-reset" data-reset="gray"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Sepia <span class="mono" id="valSepia">0%</span></label><input type="range" id="rngSepia" min="0" max="100" value="0"><button class="mini-reset" data-reset="sepia"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Invertir <span class="mono" id="valInvert">0%</span></label><input type="range" id="rngInvert" min="0" max="100" value="0"><button class="mini-reset" data-reset="invert"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Nitidez <span class="mono" id="valSharp">0</span></label><input type="range" id="rngSharp" min="0" max="100" value="0"><button class="mini-reset" data-reset="sharp"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                        <div class="slider-row"><label>Viñeta <span class="mono" id="valVignette">0%</span></label><input type="range" id="rngVignette" min="0" max="100" value="0"><button class="mini-reset" data-reset="vignette"><svg class="ico xs"><use href="#i-x"/></svg></button></div>
+                                    </div>
+                                </div>
+
+                                <!-- PANE: ANOTAR -->
+                                <div class="tab-pane" id="pane-annotate">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-pen"/></svg>Herramienta</div>
+                                        <div class="seg" id="annoMode">
+                                            <button data-mode="pen" class="active" title="Pincel libre"><svg class="ico"><use href="#i-pen"/></svg>Pincel</button>
+                                            <button data-mode="highlighter" title="Resaltador"><svg class="ico"><use href="#i-marker"/></svg>Resaltador</button>
+                                            <button data-mode="arrow" title="Flecha"><svg class="ico"><use href="#i-arrow-r"/></svg>Flecha</button>
+                                            <button data-mode="rect" title="Rectángulo"><svg class="ico"><use href="#i-sq"/></svg>Rect</button>
+                                            <button data-mode="ellipse" title="Elipse"><svg class="ico"><use href="#i-circle"/></svg>Elipse</button>
+                                            <button data-mode="text" title="Texto"><svg class="ico"><use href="#i-type"/></svg>Texto</button>
+                                        </div>
+                                        <div class="color-swatches" id="annoColors">
+                                            <button class="swatch active" data-color="#ef4444" style="--c:#ef4444"></button>
+                                            <button class="swatch" data-color="#f97316" style="--c:#f97316"></button>
+                                            <button class="swatch" data-color="#facc15" style="--c:#facc15"></button>
+                                            <button class="swatch" data-color="#22c55e" style="--c:#22c55e"></button>
+                                            <button class="swatch" data-color="#3b82f6" style="--c:#3b82f6"></button>
+                                            <button class="swatch" data-color="#8b5cf6" style="--c:#8b5cf6"></button>
+                                            <button class="swatch" data-color="#ffffff" style="--c:#ffffff"></button>
+                                            <button class="swatch" data-color="#0f172a" style="--c:#0f172a"></button>
+                                            <label class="swatch custom" title="Color personalizado"><input type="color" id="annoCustomColor" value="#6366f1"></label>
+                                        </div>
+                                        <div class="slider-row" id="penSizeRow">
+                                            <label>Grosor <span class="mono" id="valPenSize">6</span></label>
+                                            <input type="range" id="rngPenSize" min="1" max="40" value="6">
+                                        </div>
+                                        <div class="slider-row hidden" id="textSizeRow">
+                                            <label>Tamaño texto <span class="mono" id="valTextSize">48</span></label>
+                                            <input type="range" id="rngTextSize" min="10" max="200" value="48">
+                                        </div>
+                                        <div class="field hidden" id="textFormatRow">
+                                            <label>Fuente</label>
+                                            <select id="selTextFont" class="input">
+                                                <option value="Inter, sans-serif">Inter (Sans)</option>
+                                                <option value="Georgia, serif">Georgia (Serif)</option>
+                                                <option value="'Courier New', monospace">Courier (Mono)</option>
+                                                <option value="Impact, sans-serif">Impact</option>
+                                                <option value="'Comic Sans MS', cursive">Comic Sans</option>
+                                            </select>
+                                            <div class="btn-row" style="margin-top:10px">
+                                                <button class="btn primary grow" id="btnAddText"><svg class="ico"><use href="#i-plus"/></svg>Añadir texto</button>
+                                            </div>
+                                            <p class="hint">Arrastra el texto sobre la imagen. Doble clic para eliminarlo.</p>
+                                        </div>
+                                    </div>
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-info"/></svg>Cómo funciona</div>
+                                        <p class="hint">Al dibujar o añadir texto, la imagen se aplana automáticamente para conservar tus anotaciones. Usa <b>Deshacer</b> para revertir un trazo.</p>
+                                        <div class="btn-row" style="margin-top:10px">
+                                            <button class="btn ghost" id="btnClearAnno"><svg class="ico"><use href="#i-trash"/></svg>Quitar última anotación</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- PANE: BORRAR -->
+                                <div class="tab-pane" id="pane-erase">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-eraser"/></svg>Modo de borrado</div>
+                                        <div class="seg" id="eraseMode">
+                                            <button data-mode="wand" class="active"><svg class="ico"><use href="#i-wand"/></svg>Varita</button>
+                                            <button data-mode="brush"><svg class="ico"><use href="#i-pen"/></svg>Pincel</button>
+                                        </div>
+                                        <div id="wandOpts">
+                                            <div class="slider-row">
+                                                <label>Tolerancia <span class="mono" id="valWandTol">30</span></label>
+                                                <input type="range" id="rngWandTol" min="1" max="120" value="30">
+                                            </div>
+                                            <p class="hint">Haz clic sobre un color para eliminarlo (área conectada). Ideal para fondos planos.</p>
+                                        </div>
+                                        <div id="brushOpts" class="hidden">
+                                            <div class="slider-row">
+                                                <label>Tamaño pincel <span class="mono" id="valBrushSize">30</span></label>
+                                                <input type="range" id="rngBrushSize" min="5" max="150" value="30">
+                                            </div>
+                                            <p class="hint">Mantén pulsado y arrastra para borrar a mano zonas con precisión.</p>
+                                        </div>
+                                    </div>
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-trim"/></svg>Extras</div>
+                                        <div class="btn-row">
+                                            <button class="btn ghost" id="btnTrimTransparent"><svg class="ico"><use href="#i-trim"/></svg>Recortar transparencia</button>
+                                        </div>
+                                        <p class="hint">Elimina los bordes transparentes sobrantes tras borrar el fondo.</p>
+                                    </div>
+                                </div>
+
+                                <!-- PANE: EXPORTAR -->
+                                <div class="tab-pane" id="pane-export">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-fit"/></svg>Redimensionar</div>
+                                        <div class="seg" id="unitSeg">
+                                            <button data-unit="px" class="active">Píxeles</button>
+                                            <button data-unit="cm">Centímetros</button>
+                                        </div>
+                                        <div id="resizePx">
+                                            <div class="dim-grid">
+                                                <div class="field"><label>Ancho (px)</label><input type="number" id="imgWidth" class="input" min="1" placeholder="auto"></div>
+                                                <button class="icon-btn link-btn" id="linkAspect" title="Mantener proporción"><svg class="ico"><use href="#i-link"/></svg></button>
+                                                <div class="field"><label>Alto (px)</label><input type="number" id="imgHeight" class="input" min="1" placeholder="auto"></div>
+                                            </div>
+                                            <div class="chip-row" id="sizePresets">
+                                                <button data-w="1920" data-h="1080">Full HD</button>
+                                                <button data-w="3840" data-h="2160">4K</button>
+                                                <button data-w="1080" data-h="1080">IG 1080</button>
+                                                <button data-w="1280" data-h="720">HD 720</button>
+                                                <button data-w="800" data-h="600">800×600</button>
+                                            </div>
+                                        </div>
+                                        <div id="resizeCm" class="hidden">
+                                            <div class="dim-grid">
+                                                <div class="field"><label>Ancho (cm)</label><input type="number" id="imgWidthCm" class="input" step="0.1" placeholder="auto"></div>
+                                                <span></span>
+                                                <div class="field"><label>Alto (cm)</label><input type="number" id="imgHeightCm" class="input" step="0.1" placeholder="auto"></div>
+                                            </div>
+                                            <div class="field"><label>Densidad (DPI)</label>
+                                                <select id="imgDpi" class="input">
+                                                    <option value="72">72 — pantalla</option>
+                                                    <option value="96">96 — estándar</option>
+                                                    <option value="150" selected>150 — calidad media</option>
+                                                    <option value="300">300 — impresión</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-download"/></svg>Formato y acabado</div>
+                                        <div class="field"><label>Nombre del archivo</label><input type="text" id="exportName" class="input" placeholder="mi-imagen"></div>
+                                        <div class="field"><label>Formato</label>
+                                            <select id="exportFormat" class="input">
+                                                <option value="image/png">PNG (transparencia)</option>
+                                                <option value="image/jpeg">JPG (ligero)</option>
+                                                <option value="image/webp">WEBP (moderno)</option>
+                                                <option value="image/x-icon">ICO (favicon multi-talla)</option>
+                                            </select>
+                                        </div>
+                                        <div id="exportQualityWrap">
+                                            <div class="slider-row"><label>Calidad <span class="mono" id="exportQualityVal">90%</span></label><input type="range" id="exportQuality" min="10" max="100" value="90"></div>
+                                        </div>
+                                        <div id="icoSizesWrap" class="hidden">
+                                            <label class="field-label">Tallas incluidas en el .ico</label>
+                                            <div class="chip-row" id="icoSizes">
+                                                <button data-size="16" class="active">16</button>
+                                                <button data-size="32" class="active">32</button>
+                                                <button data-size="48">48</button>
+                                                <button data-size="64">64</button>
+                                                <button data-size="128">128</button>
+                                                <button data-size="256">256</button>
+                                            </div>
+                                        </div>
+                                        <div class="field"><label>Fondo (aplanar transparencia)</label>
+                                            <div class="row-inline">
+                                                <label class="switch"><input type="checkbox" id="exportBgOn"><span class="track"></span></label>
+                                                <input type="color" id="exportBg" class="color-input" value="#ffffff" disabled>
+                                            </div>
+                                        </div>
+                                        <div class="slider-row"><label>Borde <span class="mono" id="valBorder">0 px</span></label><input type="range" id="rngBorder" min="0" max="60" value="0"><input type="color" id="borderColor" class="color-input" value="#ffffff"></div>
+                                        <div class="slider-row"><label>Esquinas <span class="mono" id="valRadius">0 px</span></label><input type="range" id="rngRadius" min="0" max="200" value="0"></div>
+                                    </div>
+
+                                    <div class="ctl-card">
+                                        <button class="btn success lg" id="btnSave"><svg class="ico"><use href="#i-download"/></svg>Descargar imagen</button>
+                                        <p class="hint center" id="exportEstimate">—</p>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                    <details class="ctl-card studio-tool" id="studioBatch">
+                        <summary>Imágenes por lote y fotos para anexos</summary>
+                        <p class="hint">Procesá copias en el orden de la lista. Los originales se conservan. Las imágenes exportadas se generan desde los píxeles y no conservan los metadatos del archivo original.</p>
+                        <label for="studioBatchFiles">Imágenes</label>
+                        <input class="input" id="studioBatchFiles" type="file" accept="image/*" multiple>
+                        <ol id="studioBatchList"></ol>
+                        <div class="studio-coordinates">
+                            <label>Lado máximo (px) <input class="input" id="studioBatchSize" type="number" min="1" max="4096" value="1600"></label>
+                            <label>Calidad (%) <input class="input" id="studioBatchQuality" type="number" min="10" max="100" value="82"></label>
+                            <label>Formato del ZIP <select class="input" id="studioBatchFormat"><option value="jpeg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></label>
+                            <label>Peso máximo del ZIP (MB) <input class="input" id="studioBatchTarget" type="number" min="0.01" max="100" step="0.01" placeholder="Opcional"></label>
+                        </div>
+                        <div class="studio-actions">
+                            <button class="btn primary" id="studioBatchZip">Preparar ZIP</button>
+                            <button class="btn success" id="studioBatchZipDownload" hidden>Descargar ZIP</button>
+                            <button class="btn ghost" id="studioBatchCancel" hidden>Cancelar</button>
+                        </div>
+                        <div class="studio-result" id="studioBatchZipResult" hidden>
+                            <img id="studioBatchZipImage" alt="Primera imagen del ZIP preparado">
+                        </div>
+                        <div class="studio-section">
+                            <h3>Anexo fotográfico</h3>
+                            <p class="hint">Usá los epígrafes de la lista para identificar cada foto.</p>
+                            <div class="studio-coordinates">
+                                <label>Fotos por página <select class="input" id="studioBatchLayout"><option value="1">1 foto</option><option value="2">2 fotos</option><option value="4">4 fotos</option></select></label>
+                                <label>Pie común <input class="input" id="studioBatchCaption" maxlength="80" placeholder="Opcional"></label>
+                            </div>
+                            <div class="studio-actions">
+                                <button class="btn primary" id="studioBatchPdf">Previsualizar anexo</button>
+                                <button class="btn ghost" id="studioBatchPreset">Guardar plantilla en este navegador</button>
+                            </div>
+                            <div class="studio-result" id="studioAnnexResult" hidden></div>
+                        </div>
+                        <p class="hint" id="studioBatchStatus" role="status"></p>
+                    </details>
+                </section>
+
+                <!-- ================= MÓDULO: PDF STUDIO ================= -->
+                <section id="module-pdf" class="module">
+                    <div class="pdf-shell card">
+
+                        <!-- Toolbar principal -->
+                        <div class="pdf-toolbar">
+                            <div class="pt-left">
+                                <button class="btn primary" id="btnLoadPdf"><svg class="ico"><use href="#i-upload"/></svg>Cargar PDF
+                                    <input type="file" id="pdfInput" accept=".pdf" multiple class="hidden">
+                                </button>
+                                <button class="btn ghost" id="btnLoadImgs" title="Cargar imágenes (pestaña Imágenes → PDF)"><svg class="ico"><use href="#i-file-img"/></svg>Imágenes
+                                    <input type="file" id="fromImgInput" accept="image/*" multiple class="hidden">
+                                </button>
+                                <div class="pt-stat"><strong id="pdfPageCount" class="mono">0</strong><span>páginas</span></div>
+                                <div class="pt-stat hide-sm"><strong id="pdfTotalSize" class="mono">0 MB</strong><span>originales</span></div>
+                            </div>
+                            <div class="pt-right">
+                                <div class="field slim">
+                                    <input type="text" id="pdfName" aria-label="Nombre del PDF de salida" class="input" placeholder="nombre-del-archivo" value="documento">
+                                </div>
+                                <div class="seg" id="saveModeSeg">
+                                    <button data-mode="original" class="active" title="Preserva el texto seleccionable y las dimensiones"><svg class="ico"><use href="#i-layers"/></svg>Conservar texto</button>
+                                    <button data-mode="compress" title="Rasteriza las páginas para reducir el peso"><svg class="ico"><use href="#i-zap"/></svg>Reducir como imágenes</button>
+                                </div>
+                                <div class="compress-opts hidden" id="compressOpts">
+                                    <p class="hint">La reducción como imágenes quita el texto seleccionable.</p>
+                                    <div class="slider-row compact"><label>Calidad <span class="mono" id="qualityLabel">80%</span></label><input type="range" id="compressQuality" aria-label="Calidad de salida" min="10" max="100" value="80"></div>
+                                    <div class="slider-row compact"><label>Escala <span class="mono" id="scaleLabel">1.5×</span></label><input type="range" id="compressScale" aria-label="Escala de rasterización" min="0.5" max="3" step="0.25" value="1.5"></div>
+                                </div>
+                                <div class="meta-opts hidden" id="metaOpts">
+                                    <div class="field slim" style="margin-bottom:6px"><input type="text" id="pdfMetaTitle" class="input" placeholder="Título del documento"></div>
+                                    <div class="field slim"><input type="text" id="pdfMetaAuthor" class="input" placeholder="Autor"></div>
+                                </div>
+                                <button class="btn ghost icon" id="btnMeta" title="Metadatos (título / autor)"><svg class="ico"><use href="#i-type"/></svg></button>
+                                <button class="btn ghost icon" id="btnSelAll" title="Seleccionar / deseleccionar todas"><svg class="ico"><use href="#i-check-sq"/></svg></button>
+                                <button class="btn ghost icon danger" id="btnClearPdf" title="Vaciar todo"><svg class="ico"><use href="#i-trash"/></svg></button>
+                                <button class="btn success" id="btnSavePdf"><svg class="ico"><use href="#i-save"/></svg>Guardar PDF</button>
+                            </div>
+                        </div>
+
+                        <!-- Pestañas de herramientas -->
+                        <div class="pdf-tabs" id="pdfTabs" role="group" aria-label="Herramientas PDF">
+                            <button class="ptab active" aria-pressed="true" data-ptab="organize"><svg class="ico"><use href="#i-grid"/></svg>Organizar</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="split"><svg class="ico"><use href="#i-scissors"/></svg>Dividir / Extraer</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="crop">Recortar</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="compare">Comparar PDF</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="word">Word y OCR</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="redact">Testar</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="target">Reducir peso</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="table">Tablas a Excel</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="toimg"><svg class="ico"><use href="#i-file-img"/></svg>PDF → Imágenes</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="fromimg"><svg class="ico"><use href="#i-pdf"/></svg>Imágenes → PDF</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="numbers"><svg class="ico"><use href="#i-hash"/></svg>Números</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="watermark"><svg class="ico"><use href="#i-droplet"/></svg>Marca de agua</button>
+                            <button class="ptab" aria-pressed="false" data-ptab="stamp"><svg class="ico"><use href="#i-star"/></svg>Sello</button>
+                        </div>
+
+                        <div class="pdf-body">
+                            <div class="ptab-pane" id="ptab-crop">
+                                <div class="ctl-card studio-tool">
+                                    <h3>Recortar páginas del PDF</h3>
+                                    <p class="hint">Ajustá el área visible sin rasterizar el texto. Para eliminar información del archivo, usá Testar.</p>
+                                    <div class="studio-coordinates">
+                                        <label>Página de ejemplo <input class="input" id="studioCropPage" type="number" min="1" value="1"></label>
+                                        <label>Aplicar a <select class="input" id="studioCropScope">
+                                            <option value="page">Página de ejemplo</option>
+                                            <option value="selection">Selección de páginas</option>
+                                            <option value="all">Todas las páginas</option>
+                                        </select></label>
+                                    </div>
+                                    <div class="studio-coordinates" aria-label="Márgenes que se ocultan en porcentaje">
+                                        <label>Izquierda (%) <input class="input" id="studioCropLeft" type="number" min="0" max="99" value="0"></label>
+                                        <label>Arriba (%) <input class="input" id="studioCropTop" type="number" min="0" max="99" value="0"></label>
+                                        <label>Derecha (%) <input class="input" id="studioCropRight" type="number" min="0" max="99" value="0"></label>
+                                        <label>Abajo (%) <input class="input" id="studioCropBottom" type="number" min="0" max="99" value="0"></label>
+                                    </div>
+                                    <div class="studio-actions">
+                                        <button class="btn ghost" id="studioCropPreview">Ver página</button>
+                                        <button class="btn primary" id="studioCropSave">Descargar PDF recortado</button>
+                                        <button class="btn ghost" id="studioCropCancel" hidden>Cancelar</button>
+                                    </div>
+                                    <p class="hint" id="studioCropStatus" role="status"></p>
+                                    <canvas class="studio-page-canvas" id="studioCropCanvas" aria-label="Vista previa. El sombreado indica los bordes que quedan fuera del recorte." hidden></canvas>
+                                </div>
+                            </div>
+
+                            <div class="ptab-pane" id="ptab-compare">
+                                <div class="ctl-card studio-tool">
+                                    <h3>Comparar dos PDF</h3>
+                                    <p class="hint">Compara texto y apariencia por número de página. Podés usarlo con escaneos para revisar cambios visuales.</p>
+                                    <div class="studio-coordinates studio-compare-files">
+                                        <label>Versión anterior <input class="input" id="studioCompareBefore" type="file" accept="application/pdf,.pdf"></label>
+                                        <label>Versión nueva <input class="input" id="studioCompareAfter" type="file" accept="application/pdf,.pdf"></label>
+                                    </div>
+                                    <div class="studio-actions">
+                                        <button class="btn primary" id="studioCompareStart">Comparar documentos</button>
+                                        <button class="btn ghost" id="studioCompareCancel" hidden>Cancelar</button>
+                                    </div>
+                                    <p class="hint" id="studioCompareStatus" role="status"></p>
+                                    <div class="studio-section" id="studioCompareResult" hidden>
+                                        <div class="studio-actions">
+                                            <label>Página para revisar <select class="input" id="studioComparePage"></select></label>
+                                            <label><input type="checkbox" id="studioCompareChanges" checked> Solo diferencias</label>
+                                        </div>
+                                        <p class="hint" id="studioCompareDetail" role="status"></p>
+                                        <div class="studio-compare-grid">
+                                            <figure>
+                                                <figcaption>Anterior</figcaption>
+                                                <canvas class="studio-page-canvas" id="studioCompareLeft" aria-label="Vista de la página anterior"></canvas>
+                                                <p class="hint" id="studioCompareLeftMissing" hidden>Esta página no existe en la versión anterior.</p>
+                                            </figure>
+                                            <figure>
+                                                <figcaption>Nueva</figcaption>
+                                                <canvas class="studio-page-canvas" id="studioCompareRight" aria-label="Vista de la página nueva"></canvas>
+                                                <p class="hint" id="studioCompareRightMissing" hidden>Esta página no existe en la versión nueva.</p>
+                                            </figure>
+                                            <figure id="studioCompareHeatmap" hidden>
+                                                <figcaption>Diferencias visibles en naranja</figcaption>
+                                                <canvas class="studio-page-canvas" id="studioCompareDiff" aria-label="Mapa de diferencias visibles"></canvas>
+                                            </figure>
+                                        </div>
+                                        <details id="studioCompareText" hidden>
+                                            <summary>Ver texto extraído</summary>
+                                            <div class="studio-compare-grid">
+                                                <div><h4>Anterior</h4><pre id="studioCompareTextBefore"></pre></div>
+                                                <div><h4>Nuevo</h4><pre id="studioCompareTextAfter"></pre></div>
+                                            </div>
+                                        </details>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="ptab-pane" id="ptab-word">
+                                <div class="ctl-card studio-tool">
+                                    <h3>Word editable y PDF buscable</h3>
+                                    <p class="hint">Usa la selección de la mesa o todas las páginas. El orden y el diseño complejos pueden requerir ajustes en Word.</p>
+                                    <label><input type="checkbox" id="studioUseOcr"> Reconocer páginas sin texto</label>
+                                    <details class="studio-section">
+                                        <summary>Ajustar los escaneos antes del OCR</summary>
+                                        <p class="hint">Estos ajustes se aplican a las páginas sin texto. Probá el resultado sobre una página de ejemplo.</p>
+                                        <div class="studio-coordinates">
+                                            <label>Página de ejemplo <input class="input" id="studioOcrPreviewPage" type="number" min="1" value="1"></label>
+                                            <label>Giro fino (°) <input class="input" id="studioOcrAngle" type="number" min="-15" max="15" step="0.5" value="0"></label>
+                                            <label>Contraste (%) <input class="input" id="studioOcrContrast" type="number" min="50" max="200" step="5" value="100"></label>
+                                        </div>
+                                        <div class="studio-coordinates" aria-label="Recorte por borde en porcentaje">
+                                            <label>Izquierda (%) <input class="input" id="studioOcrLeft" type="number" min="0" max="40" value="0"></label>
+                                            <label>Arriba (%) <input class="input" id="studioOcrTop" type="number" min="0" max="40" value="0"></label>
+                                            <label>Derecha (%) <input class="input" id="studioOcrRight" type="number" min="0" max="40" value="0"></label>
+                                            <label>Abajo (%) <input class="input" id="studioOcrBottom" type="number" min="0" max="40" value="0"></label>
+                                        </div>
+                                        <button class="btn ghost" id="studioOcrPreview">Ver escaneo ajustado</button>
+                                        <p class="hint" id="studioOcrPreviewStatus" role="status"></p>
+                                        <canvas class="studio-page-canvas" id="studioOcrCanvas" aria-label="Ejemplo de escaneo ajustado" hidden></canvas>
+                                    </details>
+                                    <label for="studioOcrLang">Idioma del escaneo</label>
+                                    <select class="input" id="studioOcrLang">
+                                        <option value="spa">Español</option><option value="eng">Inglés</option>
+                                    </select>
+                                    <div class="studio-actions">
+                                        <button class="btn primary" id="studioWord">Descargar Word</button>
+                                        <button class="btn ghost" id="studioSearchable">Descargar PDF buscable</button>
+                                        <button class="btn ghost" id="studioDocCancel" hidden>Cancelar</button>
+                                    </div>
+                                    <p class="hint" id="studioDocStatus" role="status"></p>
+                                </div>
+                            </div>
+
+                            <div class="ptab-pane" id="ptab-redact">
+                                <div class="ctl-card studio-tool">
+                                    <h3>Testar documento</h3>
+                                    <p class="hint">Marcá las zonas de todas las páginas y revisalas antes de exportar. La copia se dibuja de nuevo y conserva una capa de texto en las páginas sin zonas cubiertas. Los enlaces y formularios quedan aplanados.</p>
+                                    <label for="studioRedactPage">Página en la mesa</label>
+                                    <input class="input" type="number" min="1" value="1" id="studioRedactPage">
+                                    <div class="studio-actions">
+                                        <button class="btn primary" id="studioRedactLoad">Ver página</button>
+                                        <button class="btn ghost" id="studioRedactUndo" disabled>Quitar última zona</button>
+                                        <button class="btn success" id="studioRedactSave" disabled>Exportar PDF testado</button>
+                                        <button class="btn ghost" id="studioRedactCancel" hidden>Cancelar</button>
+                                    </div>
+                                    <div class="studio-marked-pages" id="studioRedactPages" aria-label="Páginas con zonas marcadas" role="group" hidden></div>
+                                    <div id="studioRedactPreview" hidden>
+                                        <p class="hint">Arrastrá sobre la vista o cargá porcentajes desde el borde superior izquierdo.</p>
+                                        <canvas id="studioRedactCanvas" aria-label="Vista previa del testado"></canvas>
+                                        <div class="studio-coordinates">
+                                            <label>Izquierda (%) <input class="input" id="studioMaskX" type="number" min="0" max="99" value="0"></label>
+                                            <label>Arriba (%) <input class="input" id="studioMaskY" type="number" min="0" max="99" value="0"></label>
+                                            <label>Ancho (%) <input class="input" id="studioMaskW" type="number" min="1" max="100" value="25"></label>
+                                            <label>Alto (%) <input class="input" id="studioMaskH" type="number" min="1" max="100" value="10"></label>
+                                        </div>
+                                        <button class="btn ghost" id="studioMaskAdd">Cubrir zona</button>
+                                    </div>
+                                    <p class="hint" id="studioRedactStatus" role="status"></p>
+                                </div>
+                            </div>
+
+                            <div class="ptab-pane" id="ptab-target">
+                                <div class="ctl-card studio-tool">
+                                    <h3>Reducir PDF a un peso máximo</h3>
+                                    <p class="hint">Se intenta primero conservar el texto. Si hace falta probar una salida como imágenes, podés revisar su nitidez antes de guardarla.</p>
+                                    <div class="studio-coordinates">
+                                        <label>Peso máximo (MB) <input class="input" id="studioPdfTarget" type="number" min="0.01" max="100" step="0.01" value="5"></label>
+                                    </div>
+                                    <div class="studio-actions">
+                                        <button class="btn primary" id="studioPdfOptimize">Preparar PDF</button>
+                                        <button class="btn ghost" id="studioPdfOptimizeCancel" hidden>Cancelar</button>
+                                    </div>
+                                    <p class="hint" id="studioPdfOptimizeStatus" role="status"></p>
+                                    <div class="studio-result" id="studioPdfOptimizeResult" hidden></div>
+                                </div>
+                            </div>
+
+                            <div class="ptab-pane" id="ptab-table">
+                                <div class="ctl-card studio-tool">
+                                    <h3>Extraer una tabla a Excel</h3>
+                                    <p class="hint">Abrí una página con texto seleccionable y delimitá la tabla. Revisá los valores antes de descargar.</p>
+                                    <div class="studio-coordinates">
+                                        <label>Página en la mesa <input class="input" id="studioTablePage" type="number" min="1" value="1"></label>
+                                    </div>
+                                    <div class="studio-actions"><button class="btn primary" id="studioTableOpen">Ver página</button></div>
+                                    <div class="studio-section" id="studioTableArea" hidden>
+                                        <canvas class="studio-page-canvas studio-select-canvas" id="studioTableCanvas" aria-label="Dibujá un rectángulo para seleccionar la tabla o usá los cuatro campos de abajo"></canvas>
+                                        <div class="studio-coordinates">
+                                            <label>Izquierda (%) <input class="input" id="studioTableX" type="number" min="0" max="99" value="0"></label>
+                                            <label>Arriba (%) <input class="input" id="studioTableY" type="number" min="0" max="99" value="0"></label>
+                                            <label>Ancho (%) <input class="input" id="studioTableW" type="number" min="1" max="100" value="100"></label>
+                                            <label>Alto (%) <input class="input" id="studioTableH" type="number" min="1" max="100" value="100"></label>
+                                        </div>
+                                        <label>Cortes entre columnas (%) <input class="input" id="studioTableCuts" placeholder="Ej. 35, 72 · opcional"></label>
+                                        <button class="btn ghost" id="studioTableExtract">Extraer filas</button>
+                                    </div>
+                                    <p class="hint" id="studioTableStatus" role="status"></p>
+                                    <div class="studio-section" id="studioTableResult" hidden>
+                                        <div class="studio-table-scroll" tabindex="0" role="region" aria-label="Tabla editable">
+                                            <table class="studio-sheet" id="studioTableGrid"></table>
+                                        </div>
+                                        <div class="studio-actions"><button class="btn success" id="studioTableSave">Descargar Excel</button></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: ORGANIZAR -->
+                            <div class="ptab-pane active" id="ptab-organize">
+                                <div class="pdf-drop" id="pdfDropZone">
+                                    <div class="pdf-grid" id="pdfGrid"></div>
+                                    <div class="dropzone inline" id="pdfEmptyState">
+                                        <div class="dz-glow"></div>
+                                        <div class="dz-ico red"><svg class="ico"><use href="#i-pdf"/></svg></div>
+                                        <h3>Arrastra tus archivos PDF aquí</h3>
+                                        <p>Se mostrará cada página para que la organices arrastrando</p>
+                                    </div>
+                                </div>
+                                <div class="selection-bar hidden" id="selectionBar">
+                                    <span><strong id="selCount" class="mono">0</strong> páginas seleccionadas</span>
+                                    <button class="btn ghost sm" id="btnRotSel"><svg class="ico"><use href="#i-rot-cw"/></svg>Rotar</button>
+                                    <button class="btn ghost sm" id="btnDupSel"><svg class="ico"><use href="#i-copy"/></svg>Duplicar</button>
+                                    <button class="btn ghost sm" id="btnExtractSel"><svg class="ico"><use href="#i-scissors"/></svg>Extraer</button>
+                                    <button class="btn ghost sm danger" id="btnDelSel"><svg class="ico"><use href="#i-trash"/></svg>Eliminar</button>
+                                </div>
+                            </div>
+
+                            <!-- TAB: DIVIDIR / EXTRAER -->
+                            <div class="ptab-pane" id="ptab-split">
+                                <div class="tool-cards">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-scissors"/></svg>Extraer por rangos</div>
+                                        <p class="hint">Escribe las páginas que quieres conservar, por ejemplo: <code>1-3, 5, 8-10</code></p>
+                                        <div class="field">
+                                            <input type="text" id="splitRange" class="input mono" placeholder="1-3, 5, 8-10">
+                                            <p class="hint" id="splitInfo">Introduce un rango válido…</p>
+                                        </div>
+                                        <div class="btn-row">
+                                            <button class="btn primary" id="btnExtractPdf"><svg class="ico"><use href="#i-file-plus"/></svg>Un PDF con el rango</button>
+                                            <button class="btn ghost" id="btnExtractZip"><svg class="ico"><use href="#i-zip"/></svg>Un PDF por página (ZIP)</button>
+                                        </div>
+                                        <div class="btn-row" style="margin-top:8px">
+                                            <button class="btn ghost sm" id="btnSelOdd">Seleccionar impares</button>
+                                            <button class="btn ghost sm" id="btnSelEven">Seleccionar pares</button>
+                                        </div>
+                                    </div>
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-layers"/></svg>División automática</div>
+                                        <p class="hint">Divide el documento en bloques del mismo tamaño.</p>
+                                        <div class="row-inline">
+                                            <div class="field grow"><label>Páginas por archivo</label><input type="number" id="splitEveryN" class="input" value="1" min="1"></div>
+                                            <button class="btn primary" id="btnSplitChunks" style="align-self:flex-end"><svg class="ico"><use href="#i-zip"/></svg>Dividir (ZIP)</button>
+                                        </div>
+                                        <div class="sep-line"></div>
+                                        <div class="btn-row">
+                                            <button class="btn ghost" id="btnSplitSingle"><svg class="ico"><use href="#i-zip"/></svg>Cada página por separado (ZIP)</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: PDF → IMÁGENES -->
+                            <div class="ptab-pane" id="ptab-toimg">
+                                <div class="tool-cards">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-file-img"/></svg>Convertir páginas a imágenes</div>
+                                        <div class="grid-2">
+                                            <div class="field"><label>Formato</label>
+                                                <select id="toImgFormat" class="input">
+                                                    <option value="image/jpeg">JPG (ligero)</option>
+                                                    <option value="image/png">PNG (sin pérdida)</option>
+                                                    <option value="image/webp">WEBP (moderno)</option>
+                                                </select>
+                                            </div>
+                                            <div class="field"><label>Resolución</label>
+                                                <select id="toImgDpi" class="input">
+                                                    <option value="1">1× — pantalla (72 dpi)</option>
+                                                    <option value="2" selected>2× — buena calidad</option>
+                                                    <option value="3">3× — impresión</option>
+                                                    <option value="4">4× — máxima</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div id="toImgQualityWrap">
+                                            <div class="slider-row"><label>Calidad <span class="mono" id="toImgQualityVal">92%</span></label><input type="range" id="toImgQuality" min="10" max="100" value="92"></div>
+                                        </div>
+                                        <button class="btn primary lg" id="btnToImages"><svg class="ico"><use href="#i-download"/></svg>Convertir y descargar</button>
+                                        <p class="hint">Si hay varias páginas se descargan en un ZIP.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: IMÁGENES → PDF -->
+                            <div class="ptab-pane" id="ptab-fromimg">
+                                <div class="fromimg-layout">
+                                    <div class="fromimg-list-wrap ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-file-img"/></svg>Imágenes cargadas <span class="badge mono" id="fromCount">0</span></div>
+                                        <div class="fromimg-drop" id="fromDropZone">
+                                            <svg class="ico"><use href="#i-upload"/></svg>
+                                            <span>Arrastra imágenes o haz clic</span>
+                                        </div>
+                                        <div class="fromimg-list" id="fromList"></div>
+                                        <button class="btn ghost sm" id="fromClear" style="margin-top:10px"><svg class="ico"><use href="#i-trash"/></svg>Vaciar lista</button>
+                                    </div>
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-pdf"/></svg>Configuración del PDF</div>
+                                        <div class="field"><label>Tamaño de página</label>
+                                            <select id="fromPageSize" class="input">
+                                                <option value="auto" selected>Ajustar a la imagen</option>
+                                                <option value="a4">A4 (210 × 297 mm)</option>
+                                                <option value="letter">Carta (216 × 279 mm)</option>
+                                            </select>
+                                        </div>
+                                        <div class="field"><label>Orientación</label>
+                                            <select id="fromOrient" class="input">
+                                                <option value="auto" selected>Automática</option>
+                                                <option value="portrait">Vertical</option>
+                                                <option value="landscape">Horizontal</option>
+                                            </select>
+                                        </div>
+                                        <div class="slider-row"><label>Margen <span class="mono" id="fromMarginVal">0 pt</span></label><input type="range" id="fromMargin" min="0" max="60" value="0"></div>
+                                        <div class="slider-row"><label>Calidad JPG <span class="mono" id="fromQualityVal">92%</span></label><input type="range" id="fromQuality" min="10" max="100" value="92"></div>
+                                        <div class="field"><label>Salida</label>
+                                            <div class="seg" id="fromOutputSeg">
+                                                <button data-out="single" class="active">Un solo PDF</button>
+                                                <button data-out="zip">Un PDF por imagen (ZIP)</button>
+                                            </div>
+                                        </div>
+                                        <button class="btn primary lg" id="btnMakePdf"><svg class="ico"><use href="#i-file-plus"/></svg>Crear PDF</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: NÚMEROS DE PÁGINA -->
+                            <div class="ptab-pane" id="ptab-numbers">
+                                <div class="tool-cards">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-hash"/></svg>Numeración de páginas</div>
+                                        <p class="hint">Se estampa el número sobre el documento actual (respeta el orden y rotación).</p>
+                                        <div class="field"><label>Posición</label>
+                                            <div class="pos-grid" id="numPos">
+                                                <button data-pos="tl">↖</button>
+                                                <button data-pos="tc">↑</button>
+                                                <button data-pos="tr">↗</button>
+                                                <button data-pos="bl">↙</button>
+                                                <button data-pos="bc" class="active">↓</button>
+                                                <button data-pos="br">↘</button>
+                                            </div>
+                                        </div>
+                                        <div class="grid-2">
+                                            <div class="field"><label>Empezar en</label><input type="number" id="numStart" class="input" value="1" min="0"></div>
+                                            <div class="field"><label>Tamaño fuente</label><input type="number" id="numFontSize" class="input" value="12" min="6" max="72"></div>
+                                        </div>
+                                        <div class="grid-2">
+                                            <div class="field"><label>Formato</label>
+                                                <select id="numFormat" class="input">
+                                                    <option value="plain">1, 2, 3…</option>
+                                                    <option value="dash">- 1 -</option>
+                                                    <option value="slash">1 / N</option>
+                                                    <option value="pagina">Página 1 de N</option>
+                                                </select>
+                                            </div>
+                                            <div class="field"><label>Color</label>
+                                                <div class="row-inline"><input type="color" id="numColor" class="color-input" value="#333333"></div>
+                                            </div>
+                                        </div>
+                                        <div class="slider-row"><label>Margen <span class="mono" id="numMarginVal">24 pt</span></label><input type="range" id="numMargin" min="8" max="80" value="24"></div>
+                                        <button class="btn primary lg" id="btnApplyNumbers"><svg class="ico"><use href="#i-download"/></svg>Aplicar y descargar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: MARCA DE AGUA -->
+                            <div class="ptab-pane" id="ptab-watermark">
+                                <div class="tool-cards">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-droplet"/></svg>Marca de agua de texto</div>
+                                        <div class="field"><label>Texto</label><input type="text" id="wmText" class="input" placeholder="CONFIDENCIAL" value="CONFIDENCIAL"></div>
+                                        <div class="grid-2">
+                                            <div class="field"><label>Tamaño fuente</label><input type="number" id="wmFontSize" class="input" value="48" min="8" max="200"></div>
+                                            <div class="field"><label>Color</label><div class="row-inline"><input type="color" id="wmColor" class="color-input" value="#808080"></div></div>
+                                        </div>
+                                        <div class="slider-row"><label>Opacidad <span class="mono" id="wmOpacityVal">35%</span></label><input type="range" id="wmOpacity" min="5" max="100" value="35"></div>
+                                        <div class="slider-row"><label>Rotación <span class="mono" id="wmAngleVal">-45°</span></label><input type="range" id="wmAngle" min="-90" max="90" value="-45"></div>
+                                        <div class="field"><label>Posición</label>
+                                            <select id="wmPos" class="input">
+                                                <option value="center" selected>Centro</option>
+                                                <option value="tile">Mosaico (repetida)</option>
+                                                <option value="top">Arriba centrada</option>
+                                                <option value="bottom">Abajo centrada</option>
+                                            </select>
+                                        </div>
+                                        <button class="btn primary lg" id="btnApplyWatermark"><svg class="ico"><use href="#i-download"/></svg>Aplicar y descargar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: SELLO DE IMAGEN -->
+                            <div class="ptab-pane" id="ptab-stamp">
+                                <div class="tool-cards">
+                                    <div class="ctl-card">
+                                        <div class="ctl-title"><svg class="ico"><use href="#i-star"/></svg>Sello de imagen o firma</div>
+                                        <p class="hint">Coloca un logo, firma o sello PNG/JPG sobre las páginas. Se integra de forma vectorial al descargar.</p>
+                                        <div class="fromimg-drop" id="stampDrop" style="padding:18px">
+                                            <svg class="ico"><use href="#i-upload"/></svg>
+                                            <span id="stampDropTxt">Elegir imagen (ideal PNG con transparencia)</span>
+                                        </div>
+                                        <input type="file" id="stampInput" accept="image/png,image/jpeg" class="hidden">
+                                        <div class="grid-2" style="margin-top:12px">
+                                            <div class="field"><label>Tamaño (%) del ancho</label><input type="number" id="stampSize" class="input" value="25" min="3" max="100"></div>
+                                            <div class="field"><label>Ángulo</label>
+                                                <div class="slider-row" style="margin:0"><input type="range" id="stampAngle" min="-180" max="180" value="0"><span class="mono" id="stampAngleVal" style="min-width:40px;text-align:right">0°</span></div>
+                                            </div>
+                                        </div>
+                                        <div class="slider-row"><label>Opacidad <span class="mono" id="stampOpacityVal">100%</span></label><input type="range" id="stampOpacity" min="10" max="100" value="100"></div>
+                                        <div class="field"><label>Posición</label>
+                                            <div class="pos-grid" id="stampPos">
+                                                <button data-pos="tl" title="Arriba izquierda">↖</button>
+                                                <button data-pos="tc" title="Arriba centro">↑</button>
+                                                <button data-pos="tr" title="Arriba derecha">↗</button>
+                                                <button data-pos="ml" title="Medio izquierda">←</button>
+                                                <button data-pos="mc" title="Centro">•</button>
+                                                <button data-pos="mr" title="Medio derecha">→</button>
+                                                <button data-pos="bl" title="Abajo izquierda">↙</button>
+                                                <button data-pos="bc" title="Abajo centro">↓</button>
+                                                <button data-pos="br" class="active" title="Abajo derecha">↘</button>
+                                            </div>
+                                        </div>
+                                        <div class="slider-row"><label>Margen <span class="mono" id="stampMarginVal">30 pt</span></label><input type="range" id="stampMargin" min="0" max="120" value="30"></div>
+                                        <div class="grid-2">
+                                            <div class="field"><label>Páginas</label>
+                                                <select id="stampScope" class="input">
+                                                    <option value="all" selected>Todas</option>
+                                                    <option value="odd">Impares</option>
+                                                    <option value="even">Pares</option>
+                                                    <option value="range">Rango personalizado</option>
+                                                </select>
+                                            </div>
+                                            <div class="field"><label>Rango</label><input type="text" id="stampRange" class="input mono" placeholder="1-3, 5" disabled></div>
+                                        </div>
+                                        <button class="btn primary lg" id="btnApplyStamp"><svg class="ico"><use href="#i-download"/></svg>Aplicar y descargar</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ============ TOAST ============ -->
+    <div class="toast" id="toast" role="status">
+        <span class="toast-ico" id="toastIcon"><svg class="ico"><use href="#i-info"/></svg></span>
+        <div class="toast-body">
+            <strong id="toastTitle">Notificación</strong>
+            <p id="toastMsg">Mensaje del sistema</p>
+        </div>
+        <button class="toast-close" id="toastClose"><svg class="ico xs"><use href="#i-x"/></svg></button>
+    </div>
+
+    <!-- ============ MODAL (confirm/prompt propio) ============ -->
+    <div class="modal-backdrop hidden" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalMsg">
+        <div class="modal" id="modal">
+            <h3 id="modalTitle">¿Confirmar?</h3>
+            <p id="modalMsg">¿Estás seguro?</p>
+            <div class="field hidden" id="modalInputWrap">
+                <input type="text" id="modalInput" class="input">
+            </div>
+            <div class="modal-actions">
+                <button class="btn ghost" id="modalCancel">Cancelar</button>
+                <button class="btn primary" id="modalOk">Aceptar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ LOADING ============ -->
+    <div class="loading hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p id="loadingText">Procesando…</p>
+    </div>
+
+    <!-- ============ SCRIPTS APP ============ -->
+    <script src="js/core.js?v=10.2"></script>
+    <script src="js/editor.js"></script>
+    <script src="js/editor.annotate.js"></script>
+    <script src="js/editor.erase.js"></script>
+    <script src="js/pdf.js?v=10.1"></script>
+    <script src="js/pdf.convert.js"></script>
+    <script src="js/pdf.annotate.js"></script>
+    <script src="js/studio-tools.js?v=10.1"></script>
+    <script src="js/studio-workflows.js?v=10.1"></script>
+    <script src="js/studio-review.js?v=10.2"></script>
+
+</body>
+
+</html>

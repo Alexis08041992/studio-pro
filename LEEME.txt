@@ -1,0 +1,61 @@
+STUDIO PRO — Editor de Imágenes y PDF
+
+ABRIR
+- Usá la edición pública o ingresá desde el Portal Operativo.
+- Para usar una copia local, desde esta carpeta ejecutá:
+  python -c "import mimetypes; from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler; mimetypes.add_type('text/javascript', '.mjs'); ThreadingHTTPServer(('127.0.0.1', 8080), SimpleHTTPRequestHandler).serve_forever()"
+  Abrí http://127.0.0.1:8080/. El worker del PDF y el OCR necesitan HTTP
+  aunque sus módulos, fuentes y modelos estén incluidos en la carpeta.
+- Las operaciones de esta suite procesan archivos en el navegador.
+
+IMÁGENES
+- Editor individual con recorte, rotación, filtros, anotación, borrado
+  de fondo, historial y exportación PNG/JPG/WebP/ICO.
+- «Imágenes por lote y fotos para anexos» permite reordenar, girar,
+  redimensionar y elegir formato y calidad. Podés fijar el tamaño
+  máximo del ZIP y revisar una muestra y el peso antes de descargar.
+- El anexo A4 incluye epígrafes por foto, pie común, numeración y
+  distribución de 1, 2 o 4 fotos por página. La vista previa muestra
+  todas las páginas de la descarga. La plantilla local guarda tamaño,
+  calidad y distribución. Las fotos y los epígrafes quedan en memoria.
+
+PDF
+- Organizar, unir, rotar, dividir, extraer, numerar, convertir entre
+  imágenes y PDF, aplicar marca de agua y sello, y editar título y autor.
+  Las miniaturas aparecen al desplazarte por las páginas de la mesa.
+- «Conservar texto» conserva el contenido seleccionable cuando existe.
+  «Reducir como imágenes» muestra el peso de las dos alternativas antes
+  de guardar. La rasterización elimina el texto seleccionable.
+- «Reducir peso» prueba varios niveles e indica si alcanzó el máximo.
+  La vista previa y la descarga corresponden a la misma copia.
+- «Word y OCR» ofrece DOCX editable y PDF buscable. Si seleccionás
+  páginas en la mesa, usa esa selección. Para Word podés activar OCR en
+  las páginas sin texto y elegir español o inglés. El DOCX reconstruye
+  texto por líneas y páginas; el orden de columnas y las tablas
+  complejas requieren revisión. El OCR permite giro fino, contraste
+  y recorte por borde. Se indican las páginas con OCR de baja confianza.
+- «Testar» permite marcar y revisar zonas de varias páginas. La descarga
+  es una copia dibujada desde cero. Solo las páginas sin marcas tienen
+  texto seleccionable reconstruido. Los enlaces y formularios quedan
+  aplanados. Girar una página después de marcarla quita sus marcas.
+- «Tablas a Excel» extrae desde una selección con texto. Podés corregir
+  las celdas y ajustar el corte entre columnas. El archivo conserva
+  valores como texto para mantener los ceros iniciales.
+- «Recortar» previsualiza los bordes que quedan fuera de pantalla.
+  Aplica los márgenes a una página, la selección o todo el documento.
+  La copia conserva el texto y los márgenes ocultos siguen en el
+  archivo. Para eliminar datos usá «Testar».
+- «Comparar PDF» coteja ambas versiones por número de página. Distingue
+  cambios visuales, cambios de texto y páginas agregadas o quitadas.
+  Incluye vista lado a lado y marca en naranja los píxeles que cambian.
+  Admite hasta 200 páginas por archivo y 100 MB combinados.
+- Límites de trabajo: 100 MB de entrada por lote; hasta 200 páginas de
+  PDF o 50 imágenes. La cancelación opera entre páginas o imágenes.
+
+MANTENIMIENTO
+- La copia privada es la fuente de cambios. Desde la raíz de AMOTECH:
+  node scripts/check_studio_pro_parity.cjs --sync
+  node scripts/check_studio_pro_parity.cjs
+- Paquetes incluidos: PDF.js 6.5.438 (lector y worker), docx 9.16.0,
+  Tesseract.js 7.0.0 con su core y modelos spa/eng 1.0.0, Inter y
+  JetBrains Mono locales. Se conservan pdf-lib, CropperJS y JSZip.

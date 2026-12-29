@@ -1,0 +1,12 @@
+{
+  "name": "studio-pro-local",
+  "version": "10.2.0",
+  "description": "Suite documental 100% en navegador para edición de imágenes, anexos A4, optimización/comparación de PDF, OCR WASM local y testado irreversible.",
+  "private": false,
+  "license": "MIT",
+  "author": "Alexis Ojeda (https://alexisojeda.com.ar)",
+  "scripts": {
+    "test": "node --test tests/verify.test.mjs",
+    "start": "npx --yes serve ."
+  }
+}
