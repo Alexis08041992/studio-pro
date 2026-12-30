@@ -1,5 +1,7 @@
 # Studio PRO — Procesamiento Local de PDF e Imágenes (v10.2)
 
+[Read in English](README.en.md) · [![Pruebas](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml)
+
 Suite documental **100 % en navegador** para preparar anexos fotográficos A4, unir/dividir/recortar PDF, comprimir por peso objetivo en MB, comparar versiones (visual y texto), ejecutar OCR local con WebAssembly, extraer tablas a Excel/Word y aplicar **testado irreversible** sin subir un solo byte a servidores externos.
 
 - **Demo en producción:** [alexisojeda.com.ar/publico/apps/01-desarrollo/gestor-de-archivos-pro/](https://alexisojeda.com.ar/publico/apps/01-desarrollo/gestor-de-archivos-pro/index.html)
@@ -51,7 +53,7 @@ El desarrollo combinó diseño de flujos propios con asistencia de agentes de pr
 
 ---
 
-## 4. Pruebas automáticas y ejecución en 2 minutos
+## 4. Pruebas rápidas y verificación del PDF exportado
 
 No requiere instalar dependencias pesadas para verificar la integridad del proyecto.
 
@@ -67,7 +69,19 @@ La suite verifica automáticamente:
 - Vigencia de las directivas de seguridad y aislamiento de red en `Content-Security-Policy` (`connect-src 'self' blob:`, `form-action 'none'`, `object-src 'none'`).
 - Ausencia total de scripts o hojas de estilo cargadas desde CDNs externos.
 - Configuración `isEvalSupported: false` en el motor PDF y sintaxis válida de todos los módulos propios (`vm.Script`).
-- Existencia física de todos los activos locales referenciados (incluidos workers, CMaps y binarios WASM).
+- Presencia del worker de PDF.js, las bibliotecas principales y los directorios de CMaps, fuentes y WASM.
+
+### Probar el testado de un PDF en Chromium
+
+Con Python 3.12 en un entorno virtual, desde la raíz del proyecto, ejecutá lo siguiente. La primera instalación descarga Chromium y las dependencias de desarrollo.
+
+```bash
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+python tests/test_redaction.py
+```
+
+La prueba genera dos páginas sintéticas, abre la aplicación en localhost, cubre una zona de la primera página y examina el PDF descargado con PyMuPDF. Comprueba el color de la máscara en la imagen incrustada, la ausencia de texto extraíble en esa página, el texto de control de la segunda, las dimensiones y la eliminación del autor original. Es una prueba de regresión para este caso concreto. Revisá siempre el archivo exportado antes de compartirlo.
 
 ### Levantar localmente en navegador
 
