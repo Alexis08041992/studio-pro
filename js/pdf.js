@@ -93,6 +93,7 @@ const pdfStudio = {
             b.setAttribute('aria-pressed', String(selected));
         });
         document.querySelectorAll('.ptab-pane').forEach(p => p.classList.toggle('active', p.id === 'ptab-' + tab));
+        document.dispatchEvent(new Event('studio:pdftab'));
     },
 
     /* ================= CARGA ================= */
@@ -181,7 +182,9 @@ const pdfStudio = {
         this._thumbObserver?.disconnect();
         this._thumbQueue.clear();
         grid.innerHTML = '';
-        document.getElementById('pdfPageCount').textContent = this.pages.length;
+        const counter = document.getElementById('pdfPageCount');
+        counter.textContent = this.pages.length;
+        counter.nextElementSibling.textContent = this.pages.length === 1 ? 'página' : 'páginas';
         document.getElementById('pdfTotalSize').textContent = this.pages.length
             ? App.fmtSize([...new Set(this.pages.map(p => p.source).filter(Boolean))].reduce((a, s) => a + s.size, 0))
             : '0 MB';
@@ -213,6 +216,7 @@ const pdfStudio = {
                 <div class="pc-surface">
                     <img alt="Página ${i + 1}" style="transform:rotate(${p.rotation}deg)">
                     <span class="pc-index">${i + 1}</span>
+                    <button class="mobile-only page-tools" aria-label="Acciones de página ${i + 1}" aria-haspopup="dialog"><span>•••</span></button>
                     <span class="pc-rot"><svg class="ico xs"><use href="#i-rot-cw"/></svg>${p.rotation}°</span>
                     <button class="pc-check" title="Seleccionar"><svg class="ico xs"><use href="#i-check"/></svg></button>
                     <div class="pc-file"><svg class="ico xs" style="vertical-align:-2px"><use href="#i-pdf"/></svg><span></span></div>
@@ -249,6 +253,7 @@ const pdfStudio = {
             card.querySelector('.pc-check').addEventListener('click', e => {
                 e.stopPropagation();
                 this.toggleSelect(p.id);
+                grid.querySelector(`[data-id="${p.id}"] .pc-check`)?.focus({ preventScroll: true });
             });
 
             // Acciones
@@ -309,7 +314,9 @@ const pdfStudio = {
         const n = this.pages.filter(p => p.selected).length;
         const bar = document.getElementById('selectionBar');
         bar.classList.toggle('hidden', n === 0);
-        document.getElementById('selCount').textContent = n;
+        const selectedCount = document.getElementById('selCount');
+        selectedCount.textContent = n;
+        document.getElementById('selLabel').textContent = n === 1 ? 'página seleccionada' : 'páginas seleccionadas';
     },
 
     /* ================= SELECCIÓN ================= */

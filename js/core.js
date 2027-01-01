@@ -16,12 +16,13 @@ const App = {
         this.bindGlobal();
         if (window.imgEditor) imgEditor.init();
         if (window.pdfStudio) pdfStudio.init();
-        console.log('%cStudio PRO v10.2 listo', 'color:#6366f1;font-weight:bold');
+        console.log('%cStudio PRO v10.3 listo', 'color:#6366f1;font-weight:bold');
     },
 
     bindGlobal() {
         // Atajos globales
         document.addEventListener('keydown', (e) => {
+            if (document.querySelector("dialog[open]")) return;
             const inField = e.target.isContentEditable ||
                 ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
             if (inField) return;
@@ -66,7 +67,7 @@ const App = {
 
                     // Redimensionar cropper al mostrarse
                     if (item.dataset.target === 'module-editor' && window.imgEditor && imgEditor.cropper) {
-                        setTimeout(() => imgEditor.cropper.resize(), 60);
+                        setTimeout(() => imgEditor.cropper?.resize(), 60);
                     }
                     document.body.classList.remove('menu-open');
                 });
@@ -91,7 +92,7 @@ const App = {
         toggle() {
             const light = document.body.classList.toggle('light-mode');
             localStorage.setItem('studio-theme', light ? 'light' : 'dark');
-            if (window.imgEditor && imgEditor.cropper) setTimeout(() => imgEditor.cropper.resize(), 350);
+            if (window.imgEditor && imgEditor.cropper) setTimeout(() => imgEditor.cropper?.resize(), 350);
         }
     },
 
@@ -119,7 +120,8 @@ const App = {
         if (icoEl) icoEl.setAttribute('href', icons[type] || icons.info);
         t.className = 'toast show ' + type;
         clearTimeout(this._toastTimer);
-        this._toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+        const quick = type === 'success' && matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+        this._toastTimer = setTimeout(() => t.classList.remove('show'), quick ? 1800 : 3400);
     },
 
     /* ---------------- MODAL (confirm/prompt async) ---------------- */

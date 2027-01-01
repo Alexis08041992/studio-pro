@@ -1,8 +1,14 @@
-# Studio PRO · Browser-based PDF and image tools · v10.2
+# Studio PRO · Browser-based PDF and image tools · v10.3
 
 [Leer en español](README.md) · [![Tests](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml)
 
 [Try Studio PRO](https://alexisojeda.com.ar/publico/apps/01-desarrollo/gestor-de-archivos-pro/index.html) · [Case study in Spanish](https://alexisojeda.com.ar/portfolio/studio-pro)
+
+### On a phone
+
+Choose **Imagen** or **PDF** at the top. Scroll through image settings below the preview. The three-dot menu includes comparison, file replacement and batch processing. Short landscape screens place settings next to the photo.
+
+In **PDF**, choose a task from **Herramientas**. Tap a page for preview, rotation, reordering, duplication or removal. Use the checkboxes for multiple pages. **Opciones** contains the output name, compression and metadata. Switching modules keeps files in the current session.
 
 ## 1. The problem
 
@@ -28,6 +34,7 @@ The Node checks cover the content security policy, script sources, PDF engine se
 python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python tests/test_redaction.py
+python tests/test_mobile.py
 ```
 
 The test creates a synthetic PDF, exports it through Chromium and inspects the download with PyMuPDF. It checks the embedded pixels under the mask, text extraction on both pages, page dimensions and author metadata. This fixture covers one workflow. Inspect the exported document before sharing it.

@@ -1,4 +1,4 @@
-# Studio PRO — Procesamiento Local de PDF e Imágenes (v10.2)
+# Studio PRO — Procesamiento Local de PDF e Imágenes (v10.3)
 
 [Read in English](README.en.md) · [![Pruebas](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml)
 
@@ -8,6 +8,12 @@ Suite documental **100 % en navegador** para preparar anexos fotográficos A4, u
 - **Caso documentado:** [alexisojeda.com.ar/portfolio/studio-pro](https://alexisojeda.com.ar/portfolio/studio-pro)
 
 ---
+
+### Uso desde el celular
+
+Elegí **Imagen** o **PDF** arriba. Al editar una foto, desplazá los ajustes debajo de la vista previa. El menú de tres puntos permite comparar, cambiar la foto o procesar un lote. En horizontal, los controles quedan al costado en pantallas bajas.
+
+En **PDF**, abrí **Herramientas** para elegir una tarea. Tocá una página para ampliarla, girarla, moverla, duplicarla o borrarla. Usá las casillas para operar sobre varias páginas. **Opciones** reúne el nombre de salida, la compresión y los metadatos. Cambiar de módulo conserva los archivos durante la sesión.
 
 ## 1. Problema real y restricciones
 
@@ -79,6 +85,7 @@ Con Python 3.12 en un entorno virtual, desde la raíz del proyecto, ejecutá lo 
 python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python tests/test_redaction.py
+python tests/test_mobile.py
 ```
 
 La prueba genera dos páginas sintéticas, abre la aplicación en localhost, cubre una zona de la primera página y examina el PDF descargado con PyMuPDF. Comprueba el color de la máscara en la imagen incrustada, la ausencia de texto extraíble en esa página, el texto de control de la segunda, las dimensiones y la eliminación del autor original. Es una prueba de regresión para este caso concreto. Revisá siempre el archivo exportado antes de compartirlo.

@@ -1,6 +1,6 @@
 {
   "name": "studio-pro-local",
-  "version": "10.2.0",
+  "version": "10.3.0",
   "description": "Suite documental 100% en navegador para edición de imágenes, anexos A4, optimización/comparación de PDF, OCR WASM local y testado irreversible.",
   "private": false,
   "license": "MIT",

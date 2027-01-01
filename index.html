@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/editor.css">
     <link rel="stylesheet" href="css/pdf.css?v=10.2">
+    <link rel="stylesheet" href="css/mobile.css?v=10.3">
 
     <!-- Vendor JS (local: funciona sin internet) -->
     <script src="js/vendor/pdf-lib.min.js"></script>
@@ -106,7 +107,7 @@
                 <div class="brand-ico"><svg class="ico"><use href="#i-logo"/></svg></div>
                 <div class="brand-txt">
                     <h1>Studio <span>PRO</span></h1>
-                    <p>Suite v10.2</p>
+                    <p>Suite v10.3</p>
                 </div>
             </div>
 
@@ -144,6 +145,14 @@
         <!-- ============ MAIN ============ -->
         <main class="main">
             <header class="topbar">
+                <div class="mobile-only mobile-header">
+                    <span class="mobile-logo">Studio <b>PRO</b></span>
+                    <div class="mobile-modes" role="group" aria-label="Espacio de trabajo">
+                        <button data-module="editor" aria-pressed="true"><svg class="ico"><use href="#i-image"/></svg>Imagen</button>
+                        <button data-module="pdf" aria-pressed="false"><svg class="ico"><use href="#i-pdf"/></svg>PDF</button>
+                    </div>
+                    <button id="mobileTheme" class="icon-btn" aria-label="Cambiar tema"><svg class="ico"><use href="#i-sun"/></svg></button>
+                </div>
                 <div class="topbar-left">
                     <button class="icon-btn ghost only-mobile" id="mobileMenuBtn" aria-label="Menú">
                         <svg class="ico"><use href="#i-menu"/></svg>
@@ -183,6 +192,7 @@
                             <div class="stage-card" id="editorDropZone">
                                 <!-- Toolbar flotante -->
                                 <div class="ed-toolbar hidden" id="edToolbar">
+                                <button class="mobile-only icon-btn" id="imageMore" aria-label="Más acciones de imagen" aria-haspopup="dialog">•••</button>
                                     <div class="tb-group">
                                         <button class="icon-btn" id="zoomOut" title="Alejar"><svg class="ico"><use href="#i-zoom-out"/></svg></button>
                                         <span class="zoom-pct" id="zoomPct">100%</span>
@@ -212,8 +222,9 @@
                                 <div class="dropzone" id="editorEmptyState">
                                     <div class="dz-glow"></div>
                                     <div class="dz-ico"><svg class="ico"><use href="#i-image"/></svg></div>
-                                    <h3>Arrastra una imagen aquí</h3>
-                                    <p>JPG · PNG · WEBP · GIF — o haz clic para buscarla</p>
+                                    <h3 class="desktop-copy">Arrastra una imagen aquí</h3>
+                                <h3 class="mobile-only">Editar una imagen</h3>
+                                    <p>JPG · PNG · WEBP · GIF<span class="desktop-copy"> — o haz clic para buscarla</span></p>
                                     <button class="btn primary" id="btnOpenEmpty"><svg class="ico"><use href="#i-upload"/></svg>Abrir imagen</button>
                                     <input type="file" id="imgInput" accept="image/*" class="hidden">
                                 </div>
@@ -509,6 +520,7 @@
                             </div>
                         </div>
                     </div>
+                    <button class="mobile-only btn ghost" id="closeBatch"><svg class="ico"><use href="#i-chev-l"/></svg>Volver al editor</button>
                     <details class="ctl-card studio-tool" id="studioBatch">
                         <summary>Imágenes por lote y fotos para anexos</summary>
                         <p class="hint">Procesá copias en el orden de la lista. Los originales se conservan. Las imágenes exportadas se generan desde los píxeles y no conservan los metadatos del archivo original.</p>
@@ -551,7 +563,18 @@
                     <div class="pdf-shell card">
 
                         <!-- Toolbar principal -->
+                        <div class="mobile-only pdf-mobile-nav">
+                            <button class="btn ghost" id="pdfTools" aria-haspopup="dialog">
+                                <svg class="ico"><use href="#i-grid"/></svg><span>Herramientas</span>
+                                <svg class="ico down"><use href="#i-chev-r"/></svg>
+                            </button>
+                            <button class="btn primary" id="mobileAddPdf"><svg class="ico"><use href="#i-plus"/></svg>Cargar PDF</button>
+                            <button class="btn ghost" id="mobilePages" hidden>Ver páginas</button>
+                        </div>
                         <div class="pdf-toolbar">
+                            <button class="mobile-only btn ghost" id="pdfOptions" aria-expanded="false" aria-controls="pdfSettings">
+                                <svg class="ico"><use href="#i-sliders"/></svg>Opciones
+                            </button>
                             <div class="pt-left">
                                 <button class="btn primary" id="btnLoadPdf"><svg class="ico"><use href="#i-upload"/></svg>Cargar PDF
                                     <input type="file" id="pdfInput" accept=".pdf" multiple class="hidden">
@@ -562,7 +585,7 @@
                                 <div class="pt-stat"><strong id="pdfPageCount" class="mono">0</strong><span>páginas</span></div>
                                 <div class="pt-stat hide-sm"><strong id="pdfTotalSize" class="mono">0 MB</strong><span>originales</span></div>
                             </div>
-                            <div class="pt-right">
+                            <div class="pt-right" id="pdfSettings">
                                 <div class="field slim">
                                     <input type="text" id="pdfName" aria-label="Nombre del PDF de salida" class="input" placeholder="nombre-del-archivo" value="documento">
                                 </div>
@@ -576,12 +599,12 @@
                                     <div class="slider-row compact"><label>Escala <span class="mono" id="scaleLabel">1.5×</span></label><input type="range" id="compressScale" aria-label="Escala de rasterización" min="0.5" max="3" step="0.25" value="1.5"></div>
                                 </div>
                                 <div class="meta-opts hidden" id="metaOpts">
-                                    <div class="field slim" style="margin-bottom:6px"><input type="text" id="pdfMetaTitle" class="input" placeholder="Título del documento"></div>
-                                    <div class="field slim"><input type="text" id="pdfMetaAuthor" class="input" placeholder="Autor"></div>
+                                    <div class="field slim" style="margin-bottom:6px"><input type="text" id="pdfMetaTitle" aria-label="Título del documento" class="input" placeholder="Título del documento"></div>
+                                    <div class="field slim"><input type="text" id="pdfMetaAuthor" aria-label="Autor" class="input" placeholder="Autor"></div>
                                 </div>
-                                <button class="btn ghost icon" id="btnMeta" title="Metadatos (título / autor)"><svg class="ico"><use href="#i-type"/></svg></button>
-                                <button class="btn ghost icon" id="btnSelAll" title="Seleccionar / deseleccionar todas"><svg class="ico"><use href="#i-check-sq"/></svg></button>
-                                <button class="btn ghost icon danger" id="btnClearPdf" title="Vaciar todo"><svg class="ico"><use href="#i-trash"/></svg></button>
+                                <button class="btn ghost icon" id="btnMeta" title="Metadatos (título / autor)"><svg class="ico"><use href="#i-type"/></svg><span class="mobile-only">Datos</span></button>
+                                <button class="btn ghost icon" id="btnSelAll" title="Seleccionar / deseleccionar todas"><svg class="ico"><use href="#i-check-sq"/></svg><span class="mobile-only">Todas</span></button>
+                                <button class="btn ghost icon danger" id="btnClearPdf" title="Vaciar todo"><svg class="ico"><use href="#i-trash"/></svg><span class="mobile-only">Vaciar</span></button>
                                 <button class="btn success" id="btnSavePdf"><svg class="ico"><use href="#i-save"/></svg>Guardar PDF</button>
                             </div>
                         </div>
@@ -794,12 +817,15 @@
                                     <div class="dropzone inline" id="pdfEmptyState">
                                         <div class="dz-glow"></div>
                                         <div class="dz-ico red"><svg class="ico"><use href="#i-pdf"/></svg></div>
-                                        <h3>Arrastra tus archivos PDF aquí</h3>
-                                        <p>Se mostrará cada página para que la organices arrastrando</p>
+                                        <h3 class="desktop-copy">Arrastra tus archivos PDF aquí</h3>
+                                    <h3 class="mobile-only">Organizar páginas</h3>
+                                    <p class="mobile-only">Cargá uno o varios PDF. Tocá una página para moverla, girarla o ampliarla.</p>
+                                    <button class="mobile-only btn ghost" id="mobileFromImages"><svg class="ico"><use href="#i-file-img"/></svg>Crear PDF con fotos</button>
+                                        <p class="desktop-copy">Se mostrará cada página para que la organices arrastrando</p>
                                     </div>
                                 </div>
                                 <div class="selection-bar hidden" id="selectionBar">
-                                    <span><strong id="selCount" class="mono">0</strong> páginas seleccionadas</span>
+                                    <span><strong id="selCount" class="mono">0</strong> <span id="selLabel">páginas seleccionadas</span></span>
                                     <button class="btn ghost sm" id="btnRotSel"><svg class="ico"><use href="#i-rot-cw"/></svg>Rotar</button>
                                     <button class="btn ghost sm" id="btnDupSel"><svg class="ico"><use href="#i-copy"/></svg>Duplicar</button>
                                     <button class="btn ghost sm" id="btnExtractSel"><svg class="ico"><use href="#i-scissors"/></svg>Extraer</button>
@@ -1065,16 +1091,23 @@
     </div>
 
     <!-- ============ SCRIPTS APP ============ -->
-    <script src="js/core.js?v=10.2"></script>
+    <dialog id="mobileSheet" aria-labelledby="sheetTitle">
+        <header><h2 id="sheetTitle"></h2>
+            <button class="icon-btn" id="closeSheet" aria-label="Cerrar menú" autofocus><svg class="ico"><use href="#i-x"/></svg></button>
+        </header>
+        <div id="sheetItems"></div>
+    </dialog>
+    <script src="js/core.js?v=10.3"></script>
     <script src="js/editor.js"></script>
     <script src="js/editor.annotate.js"></script>
     <script src="js/editor.erase.js"></script>
-    <script src="js/pdf.js?v=10.1"></script>
+    <script src="js/pdf.js?v=10.3"></script>
     <script src="js/pdf.convert.js"></script>
     <script src="js/pdf.annotate.js"></script>
     <script src="js/studio-tools.js?v=10.1"></script>
     <script src="js/studio-workflows.js?v=10.1"></script>
     <script src="js/studio-review.js?v=10.2"></script>
+    <script src="js/mobile.js?v=10.3"></script>
 
 </body>
 
