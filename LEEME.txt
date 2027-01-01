@@ -30,9 +30,9 @@ PDF
   La vista previa y la descarga corresponden a la misma copia.
 - «Word y OCR» ofrece DOCX editable y PDF buscable. Si seleccionás
   páginas en la mesa, usa esa selección. Para Word podés activar OCR en
-  las páginas sin texto y elegir español o inglés. El DOCX reconstruye
-  texto por líneas y páginas; el orden de columnas y las tablas
-  complejas requieren revisión. El OCR permite giro fino, contraste
+  las páginas sin texto y elegir español o inglés. Word detecta tablas y bloques de dos
+  columnas en texto seleccionable. Desactivá la detección para conservar
+  la lectura por líneas. Revisá diseños complejos y celdas combinadas. El OCR permite giro fino, contraste
   y recorte por borde. Se indican las páginas con OCR de baja confianza.
 - «Testar» permite marcar y revisar zonas de varias páginas. La descarga
   es una copia dibujada desde cero. Solo las páginas sin marcas tienen
@@ -45,8 +45,9 @@ PDF
   Aplica los márgenes a una página, la selección o todo el documento.
   La copia conserva el texto y los márgenes ocultos siguen en el
   archivo. Para eliminar datos usá «Testar».
-- «Comparar PDF» coteja ambas versiones por número de página. Distingue
-  cambios visuales, cambios de texto y páginas agregadas o quitadas.
+- «Comparar PDF» alinea las páginas por contenido antes de comparar
+  texto e imagen. Muestra ambos números cuando hay desplazamientos.
+  Si hay hojas repetidas, desactivá la alineación para comparar por posición.
   Incluye vista lado a lado y marca en naranja los píxeles que cambian.
   Admite hasta 200 páginas por archivo y 100 MB combinados.
 - Límites de trabajo: 100 MB de entrada por lote; hasta 200 páginas de

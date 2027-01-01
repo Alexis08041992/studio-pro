@@ -1,4 +1,4 @@
-# Studio PRO — Procesamiento Local de PDF e Imágenes (v10.3)
+# Studio PRO — Procesamiento Local de PDF e Imágenes (v10.4)
 
 [Read in English](README.en.md) · [![Pruebas](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml)
 
@@ -8,6 +8,12 @@ Suite documental **100 % en navegador** para preparar anexos fotográficos A4, u
 - **Caso documentado:** [alexisojeda.com.ar/portfolio/studio-pro](https://alexisojeda.com.ar/portfolio/studio-pro)
 
 ---
+
+### Novedades de la versión 10.4
+
+Al comparar PDF, Studio alinea páginas por texto y vista previa antes de comprobar los cambios. El selector indica ambos números cuando se desplazan. Si se repiten hojas o cambia el orden, revisá los pares y desactivá la alineación para comparar por posición.
+
+La salida Word intenta reconstruir tablas simples y bloques a dos columnas a partir de texto seleccionable. Desactivá la detección para obtener texto por líneas. Revisá celdas combinadas, diseños complejos y escaneos. El OCR devuelve texto sin maquetación.
 
 ### Uso desde el celular
 
@@ -86,6 +92,7 @@ python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python tests/test_redaction.py
 python tests/test_mobile.py
+python tests/test_documents.py
 ```
 
 La prueba genera dos páginas sintéticas, abre la aplicación en localhost, cubre una zona de la primera página y examina el PDF descargado con PyMuPDF. Comprueba el color de la máscara en la imagen incrustada, la ausencia de texto extraíble en esa página, el texto de control de la segunda, las dimensiones y la eliminación del autor original. Es una prueba de regresión para este caso concreto. Revisá siempre el archivo exportado antes de compartirlo.

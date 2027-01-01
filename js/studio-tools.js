@@ -183,6 +183,104 @@
         return lines;
     }
 
+    // Group text by baseline and split only at gaps wider than normal word spacing.
+    // Leave rotated runs and uncertain layouts in their original reading order.
+    function wordLayout(content) {
+        const items = content.items.filter(item => item.str?.trim());
+        if (!items.length || items.some(item => Math.abs(item.transform[1]) > 0.1 ||
+            item.transform[0] <= 0 || item.dir === 'rtl')) return null;
+        const rows = [];
+        for (const item of items.sort((a, b) => b.transform[5] - a.transform[5])) {
+            const y = item.transform[5];
+            if (!rows.length || Math.abs(rows.at(-1).y - y) > 3) rows.push({ y, items: [] });
+            rows.at(-1).items.push(item);
+        }
+        const bands = [];
+        for (const row of rows) {
+            const cells = [];
+            for (const item of row.items.sort((a, b) => a.transform[4] - b.transform[4])) {
+                const x = item.transform[4];
+                const prev = cells.at(-1);
+                const gap = prev ? x - prev.end : Infinity;
+                if (gap > Math.max(12, item.height * 1.35)) {
+                    cells.push({ x, end: x + item.width, text: item.str.trim() });
+                } else {
+                    prev.text += (gap > 1 || /^\s/.test(item.str) ? ' ' : '') + item.str.trim();
+                    prev.end = Math.max(prev.end, x + item.width);
+                }
+            }
+            const band = bands.at(-1);
+            const first = band?.[0];
+            if (first && first.length === cells.length && cells.every((cell, col) =>
+                Math.abs(first[col].x - cell.x) < 12 || Math.abs(first[col].end - cell.end) < 9)) {
+                band.push(cells);
+            } else {
+                bands.push([cells]);
+            }
+        }
+        const blocks = [];
+        for (const band of bands) {
+            const columns = band[0].length;
+            const values = band.map(row => row.map(cell => cell.text));
+            if (band.length < 2 || columns < 2 || columns > 12) {
+                blocks.push({ kind: 'lines', values: values.map(row => row.join('    ')) });
+                continue;
+            }
+            // Two wide blocks of prose read down each column. Short labels, numbers
+            // and grids with more fields are kept together as editable table rows.
+            const prose = columns === 2 && band[0][1].x - band[0][0].x >= 140 &&
+                values.every(row => row.every(text => !/^[$€£+−-]?\s*\d[\d.,%\s]*$/.test(text))) &&
+                values.flat().filter(text => text.length >= 18 || text.split(/\s+/).length >= 4).length >= band.length;
+            blocks.push({ kind: prose ? 'columns' : 'table', values });
+        }
+        return blocks.some(block => block.kind !== 'lines') ? blocks : null;
+    }
+
+    function wordSections(pages, stats) {
+        const sections = [];
+        const paragraph = text => new docx.Paragraph({ text, spacing: { after: 40 } });
+        for (const [index, { lines, layout }] of pages.entries()) {
+            const plain = lines.length ? lines : [`[Página ${index + 1} sin texto reconocido]`];
+            let section;
+            for (const { kind, values } of layout || [{ kind: 'lines', values: plain }]) {
+                const columns = kind === 'columns';
+                if (!section || columns || section.properties.column) {
+                    section = {
+                        properties: {
+                            type: section ? docx.SectionType.CONTINUOUS : docx.SectionType.NEXT_PAGE,
+                            ...(columns ? { column: { count: 2, space: 480, equalWidth: true } } : {}),
+                        },
+                        children: [],
+                    };
+                    sections.push(section);
+                }
+                const children = section.children;
+                if (columns) {
+                    stats.columns++;
+                    for (const [left] of values) children.push(paragraph(left));
+                    for (const [row, [, right]] of values.entries()) {
+                        children.push(row ? paragraph(right) : new docx.Paragraph({
+                            children: [new docx.ColumnBreak(), new docx.TextRun(right)],
+                            spacing: { after: 40 },
+                        }));
+                    }
+                } else if (kind === 'table') {
+                    stats.tables++;
+                    if (children.at(-1) instanceof docx.Table) children.push(paragraph(''));
+                    children.push(new docx.Table({
+                        width: { size: 100, type: docx.WidthType.PERCENTAGE },
+                        rows: values.map(row => new docx.TableRow({
+                            children: row.map(text => new docx.TableCell({ children: [paragraph(text)] })),
+                        })),
+                    }));
+                } else {
+                    for (const text of values) children.push(paragraph(text));
+                }
+            }
+        }
+        return sections;
+    }
+
     async function copyPage(output, item) {
         const source = await PDFLib.PDFDocument.load(item.bytes);
         const [page] = await output.copyPages(source, [0]);
@@ -259,6 +357,7 @@
         const settings = scanSettings();
         const output = action === 'searchable' ? await PDFLib.PDFDocument.create() : null;
         const textPages = [];
+        const detectLayout = !output && byId('studioWordLayout').checked;
         const skipped = [];
         const review = [];
         let worker;
@@ -282,7 +381,9 @@
                 signal.throwIfAborted();
                 progress(`Procesando página ${index + 1} de ${items.length}…`);
                 await withPage(item, async (page, rotation) => {
-                    let lines = pageLines(await page.getTextContent());
+                    const content = await page.getTextContent();
+                    let lines = pageLines(content);
+                    const layout = detectLayout ? wordLayout(content) : null;
                     if (lines.length || !recognize) {
                         if (!lines.length) skipped.push(index + 1);
                         if (output) await copyPage(output, item);
@@ -309,7 +410,7 @@
                             clearCanvas(canvas);
                         }
                     }
-                    textPages.push(lines);
+                    if (!output) textPages.push({ lines, layout });
                 });
             }
 
@@ -323,17 +424,16 @@
                 App.downloadBlob(new Blob([bytes], { type: 'application/pdf' }), pdfStudio.outputName('-buscable'));
                 return `PDF descargado. Páginas con OCR: ${recognized}.${omitted}${weak}`;
             }
-            if (!textPages.some(lines => lines.length)) throw new Error(`No se encontró texto editable.${omitted}`);
+            if (!textPages.some(page => page.lines.length)) throw new Error(`No se encontró texto editable.${omitted}`);
             await loadScript('js/vendor/docx/docx.js');
             signal.throwIfAborted();
-            const sections = textPages.map((lines, index) => {
-                const paragraphs = lines.length ? lines : [`[Página ${index + 1} sin texto reconocido]`];
-                return { children: paragraphs.map(text => new docx.Paragraph(text)) };
-            });
+            const stats = { columns: 0, tables: 0 };
+            const sections = wordSections(textPages, stats);
             const file = await docx.Packer.toBlob(new docx.Document({ sections }));
             signal.throwIfAborted();
             App.downloadBlob(file, pdfStudio.outputName('-editable').replace(/\.pdf$/, '.docx'));
-            return `Word descargado. Páginas con OCR: ${recognized}.${omitted}${weak}`;
+            const summary = detectLayout ? ` Tablas: ${stats.tables}. Bloques a dos columnas: ${stats.columns}.` : '';
+            return `Word descargado.${summary} Páginas con OCR: ${recognized}.${omitted}${weak}`;
         } finally {
             if (worker) await worker.terminate();
         }

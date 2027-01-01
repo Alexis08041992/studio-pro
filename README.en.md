@@ -1,8 +1,14 @@
-# Studio PRO · Browser-based PDF and image tools · v10.3
+# Studio PRO · Browser-based PDF and image tools · v10.4
 
 [Leer en español](README.md) · [![Tests](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Alexis08041992/studio-pro/actions/workflows/tests.yml)
 
 [Try Studio PRO](https://alexisojeda.com.ar/publico/apps/01-desarrollo/gestor-de-archivos-pro/index.html) · [Case study in Spanish](https://alexisojeda.com.ar/portfolio/studio-pro)
+
+### New in 10.4
+
+PDF comparison aligns pages by text and thumbnail before checking for changes. The selector displays both page numbers when they differ. Check repeated or reordered pages and switch off alignment for positional comparison.
+
+Word export recognizes simple tables and two-column blocks in selectable text. Turn detection off to export plain lines. Check merged cells, complex layouts and scans. OCR produces text without layout.
 
 ### On a phone
 
@@ -35,6 +41,7 @@ python -m pip install -r tests/requirements.txt
 python -m playwright install chromium
 python tests/test_redaction.py
 python tests/test_mobile.py
+python tests/test_documents.py
 ```
 
 The test creates a synthetic PDF, exports it through Chromium and inspects the download with PyMuPDF. It checks the embedded pixels under the mask, text extraction on both pages, page dimensions and author metadata. This fixture covers one workflow. Inspect the exported document before sharing it.

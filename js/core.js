@@ -16,7 +16,7 @@ const App = {
         this.bindGlobal();
         if (window.imgEditor) imgEditor.init();
         if (window.pdfStudio) pdfStudio.init();
-        console.log('%cStudio PRO v10.3 listo', 'color:#6366f1;font-weight:bold');
+        console.log('%cStudio PRO v10.4 listo', 'color:#6366f1;font-weight:bold');
     },
 
     bindGlobal() {

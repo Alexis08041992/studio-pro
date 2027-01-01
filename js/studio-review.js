@@ -123,7 +123,7 @@
     const runCrop = runJob(['studioCropSave'], 'studioCropCancel', 'studioCropStatus', cropDocument);
     byId('studioCropSave').addEventListener('click', () => runCrop());
 
-    const comparisonFields = ['studioCompareBefore', 'studioCompareAfter'].map(byId);
+    const comparisonFields = ['studioCompareBefore', 'studioCompareAfter', 'studioAlignPages'].map(byId);
     const review = byId('studioCompareResult');
     const pageSelect = byId('studioComparePage');
     const onlyChanges = byId('studioCompareChanges');
@@ -165,8 +165,68 @@
         }
     }
 
-    async function comparePage(documents, index, display) {
-        const pages = await Promise.all(documents.map(doc => index <= doc.pageCount ? doc.getPage(index) : null));
+    // Use small previews only for alignment. Always check the resulting pairs at review resolution.
+    async function describePage(doc, number) {
+        const page = await doc.getPage(number);
+        const canvas = document.createElement('canvas');
+        try {
+            const view = page.getViewport({ scale: 1 });
+            const scale = 96 / Math.max(view.width, view.height);
+            const preview = page.getViewport({ scale });
+            canvas.width = Math.ceil(preview.width);
+            canvas.height = Math.ceil(preview.height);
+            await StudioPdf.render(page, preview, canvas);
+            const text = (await page.getTextContent()).items.map(item => item.str || '').join(' ')
+                .normalize('NFC').replace(/\s+/g, ' ').trim();
+            return { text, image: canvas.toDataURL('image/png') };
+        } finally {
+            clearCanvas(canvas);
+            page.cleanup();
+        }
+    }
+
+    // Sequence alignment preserves order. An edit costs less than removing and adding
+    // a page, but a run of exact matches outweighs a single skipped page.
+    function alignPages(before, after) {
+        const gap = 7;
+        const rows = before.length + 1;
+        const cols = after.length + 1;
+        const cost = Array.from({ length: rows }, () => new Uint16Array(cols));
+        const step = Array.from({ length: rows }, () => new Uint8Array(cols));
+        for (let i = 1; i < rows; i++) { cost[i][0] = i * gap; step[i][0] = 1; }
+        for (let j = 1; j < cols; j++) { cost[0][j] = j * gap; step[0][j] = 2; }
+        for (let i = 1; i < rows; i++) {
+            for (let j = 1; j < cols; j++) {
+                const a = before[i - 1], b = after[j - 1];
+                const sameImage = a.image === b.image;
+                const sameText = a.text === b.text;
+                const edit = sameImage && sameText ? 0 : sameImage || (sameText && a.text) ? 4 : 10;
+                const pair = cost[i - 1][j - 1] + edit;
+                const remove = cost[i - 1][j] + gap;
+                const insert = cost[i][j - 1] + gap;
+                const best = Math.min(pair, remove, insert);
+                cost[i][j] = best;
+                step[i][j] = best === pair ? 0 : best === remove ? 1 : 2;
+            }
+        }
+        const pairs = [];
+        let i = before.length, j = after.length;
+        while (i || j) {
+            const direction = step[i][j];
+            pairs.push([direction === 2 ? null : i--, direction === 1 ? null : j--]);
+        }
+        return pairs.reverse();
+    }
+
+    function pageLabel([before, after]) {
+        if (before === after) return `Página ${before}`;
+        if (!before) return `Nueva ${after}`;
+        if (!after) return `Anterior ${before}`;
+        return `Anterior ${before} → nueva ${after}`;
+    }
+
+    async function comparePage(documents, pair, display) {
+        const pages = await Promise.all(documents.map((doc, side) => pair[side] ? doc.getPage(pair[side]) : null));
         const dimensions = pages.map(page => page?.getViewport({ scale: 1 }));
         const width = Math.max(...dimensions.map(view => view?.width || 0));
         const height = Math.max(...dimensions.map(view => view?.height || 0));
@@ -229,7 +289,7 @@
             const text = texts[0] !== texts[1];
             const type = !pages[0] ? 'added' : !pages[1] ? 'removed' : visual && text ? 'both'
                 : visual ? 'visual' : text ? 'text' : 'same';
-            return { index, type, texts, pixelsChanged, rectChanged };
+            return { type, texts, pixelsChanged, rectChanged };
         } finally {
             canvases.forEach(clearCanvas);
             pages.forEach(page => page?.cleanup());
@@ -241,14 +301,15 @@
         const index = Number(pageSelect.value);
         if (!state || !index) return;
         pageSelect.disabled = onlyChanges.disabled = true;
-        detail.textContent = `Abriendo página ${index}…`;
+        const pair = state.pages[index - 1].pair;
+        detail.textContent = `Abriendo · ${pageLabel(pair)}…`;
         views.forEach(view => { view.hidden = true; clearCanvas(view); });
         missing.forEach(element => { element.hidden = true; });
         byId('studioCompareHeatmap').hidden = true;
         byId('studioCompareText').hidden = true;
         const previews = views.map(() => document.createElement('canvas'));
         try {
-            const page = await withDocuments(state.buffers, docs => comparePage(docs, index, previews));
+            const page = await withDocuments(state.buffers, docs => comparePage(docs, pair, previews));
             if (state !== result) return;
             const available = [page.type !== 'added', page.type !== 'removed', page.pixelsChanged > 0];
             for (const [side, canvas] of previews.entries()) {
@@ -266,7 +327,7 @@
                     ? text.slice(0, 16000) + '…'
                     : text || 'La página no tiene texto seleccionable.';
             });
-            detail.textContent = `Página ${index}. ${labels[page.type]}.${page.rectChanged ? ' Cambió el tamaño de página.' : ''}`;
+            detail.textContent = `${pageLabel(pair)}. ${labels[page.type]}.${page.rectChanged ? ' Cambió el tamaño de página.' : ''}`;
         } catch (error) {
             if (state === result) detail.textContent = error.message;
         } finally {
@@ -281,7 +342,7 @@
     function populatePages() {
         const selected = pageSelect.value;
         const pages = result.pages.filter(page => !onlyChanges.checked || page.type !== 'same');
-        pageSelect.replaceChildren(...pages.map(page => new Option(`Página ${page.index} · ${labels[page.type]}`, page.index)));
+        pageSelect.replaceChildren(...pages.map(page => new Option(`${pageLabel(page.pair)} · ${labels[page.type]}`, page.index)));
         if (pages.some(page => String(page.index) === selected)) pageSelect.value = selected;
         return showComparisonPage();
     }
@@ -291,7 +352,8 @@
     async function compareDocuments(_action, signal, progress) {
         resetComparison();
         const revision = compareRevision;
-        const files = comparisonFields.map(input => input.files[0]);
+        const automatic = byId('studioAlignPages').checked;
+        const files = comparisonFields.slice(0, 2).map(input => input.files[0]);
         if (files.some(file => !file)) throw new Error('Elegí ambos PDF para comparar.');
         if (files.reduce((size, file) => size + file.size, 0) > 100 * 1024 * 1024) {
             throw new Error('Los dos PDF deben pesar hasta 100 MB en total.');
@@ -300,13 +362,30 @@
         const pages = await withDocuments(buffers, async docs => {
             const total = Math.max(...docs.map(doc => doc.pageCount));
             if (total < 1 || total > 200) throw new Error('La comparación admite de 1 a 200 páginas por PDF.');
-            const reviews = [];
-            for (let index = 1; index <= total; index++) {
+            const check = () => {
                 signal.throwIfAborted();
-                if (revision !== compareRevision) throw new Error('Cambiaste los archivos. Volvé a comparar.');
-                progress(`Comparando página ${index} de ${total}…`);
-                const { type } = await comparePage(docs, index);
-                reviews.push({ index, type });
+                if (revision !== compareRevision) throw new Error('Cambiaste los archivos o el modo. Volvé a comparar.');
+            };
+            let pairs;
+            if (automatic && total > 1) {
+                const profiles = [[], []];
+                for (const [side, doc] of docs.entries()) {
+                    for (let n = 1; n <= doc.pageCount; n++) {
+                        check();
+                        progress(`Alineando PDF ${side + 1} de 2 · página ${n} de ${doc.pageCount}…`);
+                        profiles[side].push(await describePage(doc, n));
+                    }
+                }
+                pairs = alignPages(...profiles);
+            } else {
+                pairs = Array.from({ length: total }, (_, i) => docs.map(doc => i < doc.pageCount ? i + 1 : null));
+            }
+            const reviews = [];
+            for (const [offset, pair] of pairs.entries()) {
+                check();
+                progress(`Comparando ${offset + 1} de ${pairs.length}…`);
+                const { type } = await comparePage(docs, pair);
+                reviews.push({ index: offset + 1, pair, type });
             }
             return reviews;
         });
@@ -319,7 +398,9 @@
         result = { buffers, pages };
         review.hidden = false;
         void populatePages();
-        return `${pages.length - same - added - removed} modificadas · ${added} agregadas · ${removed} quitadas · ${same} sin cambios detectados.`;
+        const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+        return [count(pages.length - same - added - removed, 'modificada'), count(added, 'agregada'),
+            count(removed, 'quitada'), `${same} sin cambios detectados.`].join(' · ');
     }
 
     const runCompare = runJob(['studioCompareStart'], 'studioCompareCancel', 'studioCompareStatus', compareDocuments);

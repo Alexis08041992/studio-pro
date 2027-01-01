@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/editor.css">
     <link rel="stylesheet" href="css/pdf.css?v=10.2">
-    <link rel="stylesheet" href="css/mobile.css?v=10.3">
+    <link rel="stylesheet" href="css/mobile.css?v=10.4">
 
     <!-- Vendor JS (local: funciona sin internet) -->
     <script src="js/vendor/pdf-lib.min.js"></script>
@@ -107,7 +107,7 @@
                 <div class="brand-ico"><svg class="ico"><use href="#i-logo"/></svg></div>
                 <div class="brand-txt">
                     <h1>Studio <span>PRO</span></h1>
-                    <p>Suite v10.3</p>
+                    <p>Suite v10.4</p>
                 </div>
             </div>
 
@@ -658,7 +658,8 @@
                             <div class="ptab-pane" id="ptab-compare">
                                 <div class="ctl-card studio-tool">
                                     <h3>Comparar dos PDF</h3>
-                                    <p class="hint">Compara texto y apariencia por número de página. Podés usarlo con escaneos para revisar cambios visuales.</p>
+                                    <p class="hint">Compara texto e imagen, incluso en escaneos. Si hay hojas repetidas, revisá los pares o desactivá la alineación para comparar por número.</p>
+                                    <label><input type="checkbox" id="studioAlignPages" checked> Alinear páginas agregadas o quitadas</label>
                                     <div class="studio-coordinates studio-compare-files">
                                         <label>Versión anterior <input class="input" id="studioCompareBefore" type="file" accept="application/pdf,.pdf"></label>
                                         <label>Versión nueva <input class="input" id="studioCompareAfter" type="file" accept="application/pdf,.pdf"></label>
@@ -704,7 +705,8 @@
                             <div class="ptab-pane" id="ptab-word">
                                 <div class="ctl-card studio-tool">
                                     <h3>Word editable y PDF buscable</h3>
-                                    <p class="hint">Usa la selección de la mesa o todas las páginas. El orden y el diseño complejos pueden requerir ajustes en Word.</p>
+                                    <p class="hint">Usa la selección o todas las páginas. Revisá los diseños complejos. En escaneos, el OCR recupera texto sin formato.</p>
+                                    <label><input type="checkbox" id="studioWordLayout" checked> Detectar tablas y columnas en Word</label>
                                     <label><input type="checkbox" id="studioUseOcr"> Reconocer páginas sin texto</label>
                                     <details class="studio-section">
                                         <summary>Ajustar los escaneos antes del OCR</summary>
@@ -1097,17 +1099,17 @@
         </header>
         <div id="sheetItems"></div>
     </dialog>
-    <script src="js/core.js?v=10.3"></script>
+    <script src="js/core.js?v=10.4"></script>
     <script src="js/editor.js"></script>
     <script src="js/editor.annotate.js"></script>
     <script src="js/editor.erase.js"></script>
-    <script src="js/pdf.js?v=10.3"></script>
+    <script src="js/pdf.js?v=10.4"></script>
     <script src="js/pdf.convert.js"></script>
     <script src="js/pdf.annotate.js"></script>
-    <script src="js/studio-tools.js?v=10.1"></script>
+    <script src="js/studio-tools.js?v=10.4"></script>
     <script src="js/studio-workflows.js?v=10.1"></script>
-    <script src="js/studio-review.js?v=10.2"></script>
-    <script src="js/mobile.js?v=10.3"></script>
+    <script src="js/studio-review.js?v=10.4"></script>
+    <script src="js/mobile.js?v=10.4"></script>
 
 </body>
 

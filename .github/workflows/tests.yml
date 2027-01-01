@@ -27,3 +27,4 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/test_redaction.py
       - run: python tests/test_mobile.py
+      - run: python tests/test_documents.py
